@@ -1442,54 +1442,84 @@ const runRepeatAutomation = async (task: ITask): Promise<void> => {
                     message: "Recurring task was reopened with the new dates",
                 });
             } else {
-                const stack = getStack(task.stack);
+                // The destination stack is the task's own stack. Resolve it from the
+                // task itself (not StacksStore) so this also works in views where the
+                // stacks index is not populated.
+                const destinationStackId = task.stack;
 
-                const newTaskId = await duplicate({
-                    taskId: task.id,
-                    stackId: stack?.id ?? "",
-                    projectId: task.project,
-                    partialData: {
+                try {
+                    const newTaskId = await duplicate({
+                        taskId: task.id,
+                        stackId: destinationStackId,
+                        projectId: task.project,
+                        cover: false,
+                        attachments: false,
+                        timelogs: false,
+                        comments: false,
+                        subtasks: false,
+                        partialData: {
+                            done: false,
+                            progress: 0,
+                            completed: undefined,
+                        },
+                    });
+
+                    const newTask = await getTask(newTaskId);
+
+                    const taskData: Partial<ITask> = {
+                        ...newTask,
                         done: false,
                         progress: 0,
                         completed: undefined,
-                    },
-                });
+                        duedate: newDueDate,
+                        repeats: { ...task.repeats! },
+                        parent: task.parent,
+                    };
 
-                if (stack) {
-                    // StacksActions.appendTasks(stack.id, [newTaskId]);
-                    console.log("THIS IS MISSING WHEN RUNNING THE AUTOMATION - APPENDING A TASK TO A STACK");
+                    if (hasStartDate) {
+                        newStartDate.allDay = allDayStartDate;
+                        taskData.startdate = newStartDate;
+                    }
+
+                    const updatedTask = await update(newTaskId, taskData);
+
+                    // Mirror the add action's store-sync: upsert the fresh task and
+                    // insert it at the top of the destination stack's tasksOrder.
+                    TasksStore.set(
+                        produce(state => {
+                            state.tasks = state.tasks.some(t => t.id === updatedTask.id)
+                                ? state.tasks.map(t => (t.id === updatedTask.id ? updatedTask : t))
+                                : [...state.tasks, updatedTask];
+                        })
+                    );
+                    StacksStore.set(
+                        produce(state => {
+                            state.stacks = state.stacks.map(stack =>
+                                stack.id === destinationStackId
+                                    ? {
+                                          ...stack,
+                                          tasksOrder: [
+                                              updatedTask.id,
+                                              ...stack.tasksOrder.filter(id => id !== updatedTask.id),
+                                          ],
+                                      }
+                                    : stack
+                            );
+                        })
+                    );
+
+                    publish("task:created", { taskId: newTaskId, task: updatedTask });
+
+                    window.toaster.show({
+                        message: "Recurring task was recreated with the new dates",
+                    });
+                } catch (error) {
+                    console.error("Recurring task recreation failed", error);
+                    window.toaster.show({
+                        message: "Could not recreate the recurring task",
+                        intent: Intent.DANGER,
+                    });
                 }
-
-                // await loadSegment([newTaskId]);
-
-                const newTask = await getTask(newTaskId);
-
-                const taskData: Partial<ITask> = {
-                    ...newTask,
-                    done: false,
-                    progress: 0,
-                    completed: undefined,
-                    duedate: newDueDate,
-                    repeats: { ...task.repeats! },
-                    parent: task.parent,
-                };
-
-                if (hasStartDate) {
-                    newStartDate.allDay = allDayStartDate;
-                    taskData.startdate = newStartDate;
-                }
-
-                const updatedTask = await update(newTaskId, taskData);
-
-                // if (task.parent) {
-                //     appendSubtask(task.parent, newTaskId);
-                // }
-
-                publish("task:created", { taskId: newTaskId, task: updatedTask });
-
-                window.toaster.show({
-                    message: "Recurring task was recreated with the new dates",
-                });
             }
             resolve();
         }, 1000);

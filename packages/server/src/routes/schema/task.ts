@@ -115,3 +115,18 @@ export const TasksFilteredSchema = z
 export const UnarchiveTaskSchema = z.object({
     stack: z.union([z.uuid(), z.null()]).optional(),
 });
+
+/** Duplicates a task into the given stack; the copy-toggle booleans are accepted but ignored. */
+export const DuplicateTaskSchema = z
+    .object({
+        stackId: z.union([z.uuid(), z.literal("")]).optional(),
+        projectId: z.uuid(),
+        top: z.boolean().optional(),
+        cover: z.boolean().optional(),
+        attachments: z.boolean().optional(),
+        timelogs: z.boolean().optional(),
+        comments: z.boolean().optional(),
+        subtasks: z.boolean().optional(),
+        partialData: z.record(z.string(), z.unknown()).optional(),
+    })
+    .strict();

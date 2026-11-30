@@ -57,8 +57,18 @@ export const TasksAPI = {
         return request.patch(`/api/tasks/${taskId}`, data);
     },
     /** Clones a task; returns new id. */
-    async duplicate(taskId: string, params: any): Promise<string> {
-        return request.post(`/api/tasks/${taskId}/duplicate`, { params });
+    async duplicate(taskId: string, params: {
+        stackId?: string;
+        projectId: string;
+        top?: boolean;
+        cover?: boolean;
+        attachments?: boolean;
+        timelogs?: boolean;
+        comments?: boolean;
+        subtasks?: boolean;
+        partialData?: Record<string, any>;
+    }): Promise<string> {
+        return request.post(`/api/tasks/${taskId}/duplicate`, params);
     },
     /** Resolves stack id for a task. */
     async stack(taskId: string): Promise<string> {

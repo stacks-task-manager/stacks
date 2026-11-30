@@ -22,6 +22,7 @@ const expectedMethodsByFile = {
     "documents.ts": ["create", "getOne", "getAll", "remove", "update"],
     "emails.ts": ["queueEmail"],
     "events.ts": ["getOne", "getAll", "countAll", "create", "update", "move", "remove"],
+    "home.ts": ["getOne", "upsert"],
     "files.ts": [
         "assertAttachmentParentWritable",
         "uploadFile",
@@ -67,6 +68,7 @@ const expectedMethodsByFile = {
     "tags.ts": ["getAll", "create", "update"],
     "tasks.ts": [
         "create",
+        "duplicate",
         "getAll",
         "countAll",
         "getOne",
@@ -105,6 +107,7 @@ const expectedBarrelExports = [
     "emails",
     "events",
     "files",
+    "home",
     "notepads",
     "notifications",
     "people",

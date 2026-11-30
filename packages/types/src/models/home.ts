@@ -20,3 +20,24 @@ export const defaultHome: IHome = {
     backgroundPattern: HOMEBACKGROUNDPATTERN.WAVES,
     widgets: ["myTasks", "todos", "notes", "favoriteProjects", "favoritePeopleCompanies", "pinnedBookmarks"],
 };
+
+/**
+ * Shape of a single home todo item as persisted.
+ * `date` is transported as an ISO string on the wire and stored as a string in the
+ * JSONB `todos` column — callers must never pass a `Date` here; serialize before
+ * sending (the server persists the string verbatim).
+ */
+export interface IHomeDashboardTodoItem {
+    id: string;
+    title: string;
+    date?: string;
+    completed: boolean;
+}
+
+/** Wire shape of the persisted home dashboard. */
+export interface IHomeDashboard {
+    todos: IHomeDashboardTodoItem[];
+    todoSorting: string;
+    notes: string;
+    updated?: Date;
+}

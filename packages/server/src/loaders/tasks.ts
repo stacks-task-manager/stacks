@@ -188,6 +188,65 @@ async function create(data: Partial<ITask>, positionInStack?: "top" | "bottom") 
     });
 }
 
+export interface DuplicateTaskParams {
+    /** Destination stack; empty/omitted means the source task's own stack. */
+    stackId?: string;
+    /** Destination project; its stacks are verified against it. */
+    projectId: string;
+    /** Insert at the top of the stack's tasksOrder (default false: append). */
+    top?: boolean;
+    /** Extra partial data merged into the copied task (e.g. done/progress/dates). */
+    partialData?: Record<string, any>;
+}
+
+/**
+ * Duplicate an existing task, creating a copy in the destination stack.
+ * Reuses the create path so tenant/ownership, stack membership and order,
+ * permissions and automations behave identically to a freshly created task.
+ * The copy-toggle booleans are accepted at the API boundary but intentionally
+ * ignored here — the copy is a shallow re-creation of the single task.
+ * @param taskId Source task ID
+ * @param params Destination stack/project and partial-data overrides
+ * @returns The new task ID
+ */
+async function duplicate(taskId: string, params: DuplicateTaskParams): Promise<string> {
+    const source = await getOne(taskId);
+    await ProjectsLoader.getOne(params.projectId);
+
+    const destinationStackId = params.stackId ? params.stackId : source.stack;
+
+    // Strip volatile bookkeeping fields; copy everything else verbatim.
+    const {
+        id: _id,
+        created: _created,
+        updated: _updated,
+        createdBy: _createdBy,
+        updatedBy: _updatedBy,
+        tenant: _tenant,
+        deleted: _deleted,
+        deletedBy: _deletedBy,
+        attachments: _attachments,
+        permissions: _permissions,
+        projectInfo: _projectInfo,
+        subtasksOrder: _subtasksOrder,
+        ...copyData
+    } = source as any;
+
+    const data: Record<string, any> = {
+        ...copyData,
+        stack: destinationStackId,
+        project: params.projectId,
+        subtasksOrder: [],
+    };
+
+    if (params.partialData) {
+        Object.assign(data, params.partialData, { stack: destinationStackId, project: params.projectId });
+    }
+
+    const createdTask = await create(data, params.top ? "top" : "bottom");
+    return createdTask.id;
+}
+
 /**
  * Get a single task by ID.
  * @param id Task ID
@@ -1029,6 +1088,7 @@ const move = async (
 
 export const TasksLoader = {
     create,
+    duplicate,
     getAll,
     countAll,
     getOne,
