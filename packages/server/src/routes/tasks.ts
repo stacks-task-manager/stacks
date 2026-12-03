@@ -170,6 +170,10 @@ tasks.post(
             stackId: params.stackId,
             projectId: params.projectId,
             top: params.top,
+            cover: params.cover,
+            attachments: params.attachments,
+            timelogs: params.timelogs,
+            subtasks: params.subtasks,
             partialData: params.partialData,
         });
         return c.replySuccess(newTaskId);

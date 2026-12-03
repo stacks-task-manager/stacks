@@ -88,10 +88,11 @@ const runSave = async (): Promise<boolean> => {
     pendingSnapshot = null;
     try {
         const saved = await HomeAPI.save(payload);
-        if (saved.updated != null) {
+        const savedUpdated = saved.updated;
+        if (savedUpdated != null) {
             HomeStore.set(
                 produce((state: IHomeStore) => {
-                    state.updated = new Date(saved.updated as any);
+                    state.updated = new Date(savedUpdated);
                 })
             );
         }
@@ -99,6 +100,13 @@ const runSave = async (): Promise<boolean> => {
         return true;
     } catch {
         if (snapshot != null) restoreSnapshot(snapshot);
+        // Drop the stale `updated` token so the next save resends without a base
+        // (the server may hold a newer revision from another tab).
+        HomeStore.set(
+            produce((state: IHomeStore) => {
+                state.updated = undefined;
+            })
+        );
         Toast.error("Could not save your home page — the last saved copy is shown instead");
         // Do not resend: the server still holds the pre-edit row, and the store was just rolled back.
         pendingRetry = false;
@@ -246,12 +254,12 @@ const load = async () => {
                 current.todos = (dashboard.todos ?? []).map(todo => ({
                     id: todo.id,
                     title: todo.title,
-                    ...(todo.date != null ? { date: new Date(todo.date as any) } : {}),
+                    ...(todo.date != null ? { date: new Date(todo.date) } : {}),
                     completed: todo.completed,
                 }));
                 current.todoSorting = dashboard.todoSorting ?? "manual";
                 current.notes = dashboard.notes ?? "";
-                current.updated = dashboard.updated != null ? new Date(dashboard.updated as any) : undefined;
+                current.updated = dashboard.updated != null ? new Date(dashboard.updated) : undefined;
                 current.isLoading = false;
             })
         );

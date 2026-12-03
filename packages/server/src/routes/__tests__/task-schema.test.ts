@@ -25,15 +25,22 @@ describe("DuplicateTaskSchema", () => {
             cover: true,
             attachments: false,
             timelogs: false,
-            comments: false,
             subtasks: false,
             partialData: { title: "Copy", done: false, progress: 0, completed: undefined },
         });
         expect(result.success).toBe(true);
         if (result.success) {
             expect(result.data.top).toBe(false);
+            expect(result.data.cover).toBe(true);
+            expect(result.data.attachments).toBe(false);
+            expect(result.data.timelogs).toBe(false);
+            expect(result.data.subtasks).toBe(false);
             expect(result.data.partialData?.title).toBe("Copy");
         }
+    });
+
+    it("rejects the unsupported comments copy toggle", () => {
+        expect(DuplicateTaskSchema.safeParse({ projectId, comments: true }).success).toBe(false);
     });
 
     it("rejects a missing projectId", () => {

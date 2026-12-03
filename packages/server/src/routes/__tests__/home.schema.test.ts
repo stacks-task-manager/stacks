@@ -31,6 +31,18 @@ describe("home route schema", () => {
         expect(HomeDashboardSchema.safeParse({ ...validPayload, unexpected: true }).success).toBe(false);
     });
 
+    it("rejects invalid dates and invalid baseUpdated", () => {
+        expect(
+            HomeDashboardSchema.safeParse({
+                ...validPayload,
+                todos: [{ id: "todo-1", title: "bad date", date: "next friday", completed: false }],
+            }).success
+        ).toBe(false);
+        expect(HomeDashboardSchema.safeParse({ ...validPayload, baseUpdated: "not-a-date" }).success).toBe(
+            false
+        );
+    });
+
     it("rejects non-object todos", () => {
         expect(HomeDashboardSchema.safeParse({ ...validPayload, todos: ["todo-1"] }).success).toBe(false);
     });

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Cristian Barlutiu — Licensed under AGPL v3. See LICENSE.
 import { HomeAPI } from "app/api";
 import Toast from "app/utils/toast";
+import { produce } from "immer";
 import { HomeStore } from "../../home";
 import { HomeActions } from "../home";
 
@@ -31,7 +32,7 @@ const savedDashboard = (overrides: Record<string, any> = {}) => ({
     todos: [] as any[],
     todoSorting: "manual",
     notes: "",
-    updated: undefined as Date | undefined,
+    updated: undefined as string | undefined,
     ...overrides,
 });
 
@@ -46,7 +47,9 @@ beforeEach(async () => {
     mockedLoad.mockReset();
     mockedSave.mockReset();
     mockedLoad.mockResolvedValue(savedDashboard());
-    mockedSave.mockResolvedValue(savedDashboard({ updated: new Date("2026-01-03T00:00:00.000Z") }));
+    mockedSave.mockResolvedValue(
+        savedDashboard({ updated: new Date("2026-01-03T00:00:00.000Z").toISOString() })
+    );
     mockedError.mockClear();
     mockedWarn.mockClear();
     await HomeActions.load();
@@ -60,20 +63,22 @@ afterEach(() => {
 
 describe("HomeActions.load", () => {
     it("hydrates the store from the server response, not localStorage", async () => {
-        const date = new Date("2026-01-01T10:00:00.000Z");
+        const date = "2026-01-01T10:00:00.000Z";
         mockedLoad.mockResolvedValueOnce(
             savedDashboard({
-                todos: [{ id: "t-1", title: "From server", date, completed: false }],
+                todos: [{ id: "t-1", title: "From server", date: date, completed: false }],
                 todoSorting: "date-asc",
                 notes: "Server notes",
-                updated: new Date("2026-01-02T00:00:00.000Z"),
+                updated: "2026-01-02T00:00:00.000Z",
             })
         );
 
         await HomeActions.load();
 
         const state = HomeStore.get();
-        expect(state.todos).toEqual([{ id: "t-1", title: "From server", date, completed: false }]);
+        expect(state.todos).toEqual([
+            { id: "t-1", title: "From server", date: new Date(date), completed: false },
+        ]);
         expect(state.todoSorting).toBe("date-asc");
         expect(state.notes).toBe("Server notes");
         expect(state.isLoading).toBe(false);
@@ -108,7 +113,7 @@ describe("HomeActions mutations", () => {
     });
 
     it("sends baseUpdated from the last successful save", async () => {
-        mockedSave.mockResolvedValue(savedDashboard({ updated: new Date("2026-01-04T00:00:00.000Z") }));
+        mockedSave.mockResolvedValue(savedDashboard({ updated: "2026-01-04T00:00:00.000Z" }));
 
         await HomeActions.setNotes("first edit");
         await jest.advanceTimersByTimeAsync(500);
@@ -124,6 +129,12 @@ describe("HomeActions mutations", () => {
     });
 
     it("rolls back the store and shows one rescue toast when the save fails", async () => {
+        // Hydrate with a saved `updated` token before the pending save is created.
+        HomeStore.set(
+            produce((state: any) => {
+                state.updated = new Date("2026-01-06T00:00:00.000Z");
+            })
+        );
         await HomeActions.addTodo("Remember to save", null);
         expect(HomeStore.get().todos).toHaveLength(1);
 
@@ -133,6 +144,8 @@ describe("HomeActions mutations", () => {
 
         expect(mockedError).toHaveBeenCalledTimes(1);
         expect(HomeStore.get().todos).toHaveLength(0);
+        // The stale `updated` token must be dropped so the next save resends without a base.
+        expect(HomeStore.get().updated).toBeUndefined();
     });
 
     it("flushes debounce-pending edits before hydrating on remount", async () => {
@@ -167,9 +180,9 @@ describe("HomeActions mutations", () => {
         expect(mockedLoad).toHaveBeenCalledTimes(1); // beforeEach hydration only
 
         mockedLoad.mockResolvedValueOnce(
-            savedDashboard({ notes: "pending", updated: new Date("2026-01-05T00:00:00.000Z") })
+            savedDashboard({ notes: "pending", updated: "2026-01-05T00:00:00.000Z" })
         );
-        resolveSave(savedDashboard({ notes: "pending", updated: new Date("2026-01-05T00:00:00.000Z") }));
+        resolveSave(savedDashboard({ notes: "pending", updated: "2026-01-05T00:00:00.000Z" }));
         await loadPromise;
 
         expect(mockedLoad).toHaveBeenCalledTimes(2);

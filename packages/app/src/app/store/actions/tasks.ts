@@ -1189,7 +1189,6 @@ const duplicate = async ({
     cover,
     attachments,
     timelogs,
-    comments,
     subtasks,
     partialData,
 }: {
@@ -1200,7 +1199,6 @@ const duplicate = async ({
     cover?: boolean;
     attachments?: boolean;
     timelogs?: boolean;
-    comments?: boolean;
     subtasks?: boolean;
     partialData?: Partial<ITask>;
 }): Promise<string> => {
@@ -1211,7 +1209,6 @@ const duplicate = async ({
         cover: cover ?? true,
         attachments: attachments ?? true,
         timelogs: timelogs ?? true,
-        comments: comments ?? true,
         subtasks: subtasks ?? true,
         partialData,
     });
@@ -1455,7 +1452,6 @@ const runRepeatAutomation = async (task: ITask): Promise<void> => {
                         cover: false,
                         attachments: false,
                         timelogs: false,
-                        comments: false,
                         subtasks: false,
                         partialData: {
                             done: false,

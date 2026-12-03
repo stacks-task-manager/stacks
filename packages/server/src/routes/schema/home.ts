@@ -4,11 +4,16 @@
  */
 import { z } from "zod/v4";
 
+const isoDate = z
+    .string()
+    .max(100)
+    .refine(value => !Number.isNaN(new Date(value).getTime()), { message: "Invalid date" });
+
 const HomeTodoItemSchema = z
     .object({
         id: z.string().trim().min(1).max(100),
         title: z.string().max(500),
-        date: z.string().max(100).optional(),
+        date: isoDate.optional(),
         completed: z.boolean(),
     })
     .strict();
@@ -18,6 +23,6 @@ export const HomeDashboardSchema = z
         todos: z.array(HomeTodoItemSchema).max(500),
         todoSorting: z.string().max(100),
         notes: z.string().max(1_000_000),
-        baseUpdated: z.string().max(100).optional(),
+        baseUpdated: isoDate.optional(),
     })
     .strict();

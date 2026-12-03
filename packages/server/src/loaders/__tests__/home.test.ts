@@ -105,7 +105,7 @@ describe("HomeLoader.getOne", () => {
             expect(result.todos).toEqual(validData.todos);
             expect(result.todoSorting).toBe("manual");
             expect(result.notes).toBe(validData.notes);
-            expect(result.updated).toBeInstanceOf(Date);
+            expect(result.updated).toBe(new Date("2026-01-02T00:00:00.000Z").toISOString());
         });
 
         expect(findOneMock).toHaveBeenCalledWith(
@@ -212,9 +212,7 @@ describe("HomeLoader.upsert", () => {
     });
 
     it("two sequential upserts converge on one row", async () => {
-        findOneMock
-            .mockResolvedValueOnce(null)
-            .mockImplementation(() => Promise.resolve(makeRow(rowData())));
+        findOneMock.mockResolvedValueOnce(null).mockImplementation(() => Promise.resolve(makeRow(rowData())));
         createMock.mockResolvedValueOnce(makeRow(rowData()));
         updateMock.mockImplementation((values: Record<string, any>, options?: any) => {
             return [1];
@@ -235,9 +233,7 @@ describe("HomeLoader.upsert", () => {
 
     it("re-finds and conditionally updates the row when a unique constraint violation races the create", async () => {
         const winner = rowData({ todos: [], notes: "" });
-        findOneMock
-            .mockResolvedValueOnce(null)
-            .mockImplementation(() => Promise.resolve(makeRow(winner)));
+        findOneMock.mockResolvedValueOnce(null).mockImplementation(() => Promise.resolve(makeRow(winner)));
         createMock.mockRejectedValueOnce(Object.assign(new Error("unique violation"), { code: "23505" }));
         updateMock.mockImplementation((values: Record<string, any>) => {
             Object.assign(winner, values);

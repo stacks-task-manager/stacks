@@ -27,11 +27,12 @@ const DEFAULT_DASHBOARD: IHomeDashboard = { todos: [], todoSorting: "manual", no
 function toDashboard(row: { toJSON?: () => Record<string, any> } | null): IHomeDashboard {
     if (!row) return { ...DEFAULT_DASHBOARD };
     const json = typeof row.toJSON === "function" ? row.toJSON() : (row as Record<string, any>);
+    const updated = json.updated != null ? new Date(json.updated) : null;
     return {
         todos: Array.isArray(json.todos) ? json.todos : [],
         todoSorting: json.todoSorting ?? "manual",
         notes: json.notes ?? "",
-        ...(json.updated != null ? { updated: json.updated } : {}),
+        ...(updated != null && !Number.isNaN(updated.getTime()) ? { updated: updated.toISOString() } : {}),
     };
 }
 

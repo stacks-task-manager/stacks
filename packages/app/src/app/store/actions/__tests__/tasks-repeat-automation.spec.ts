@@ -17,17 +17,18 @@ const mockedLoad = jest.mocked(TasksAPI.load);
 const mockedDuplicate = jest.mocked(TasksAPI.duplicate);
 const mockedUpdate = jest.mocked(TasksAPI.update);
 
-const stackFixture = (): IStack => ({
-    id: "stack-1",
-    title: "Stack",
-    project: "project-1",
-    backgroundColor: "#fff",
-    color: "blue",
-    relatedTasks: ["task-1"],
-    stackPositions: [],
-    tasksOrder: ["task-1"],
-    order: "manual",
-} as unknown as IStack);
+const stackFixture = (): IStack =>
+    ({
+        id: "stack-1",
+        title: "Stack",
+        project: "project-1",
+        backgroundColor: "#fff",
+        color: "blue",
+        relatedTasks: ["task-1"],
+        stackPositions: [],
+        tasksOrder: ["task-1"],
+        order: "manual",
+    }) as unknown as IStack;
 
 const doneTask = (): ITask =>
     ({
@@ -63,7 +64,7 @@ const doneTask = (): ITask =>
         reminders: [],
         completed: new Date("2026-01-02T00:00:00.000Z"),
         archived: null,
-    } as unknown as ITask);
+    }) as unknown as ITask;
 
 const freshTask = (): ITask =>
     ({
@@ -73,7 +74,7 @@ const freshTask = (): ITask =>
         progress: 0,
         completed: null,
         duedate: new Date("2026-01-03T00:00:00.000Z"),
-    } as unknown as ITask);
+    }) as unknown as ITask;
 
 beforeEach(() => {
     jest.clearAllMocks();
@@ -118,7 +119,6 @@ it("recreates the recurring task from its own stack and inserts it at the top of
             cover: false,
             attachments: false,
             timelogs: false,
-            comments: false,
             subtasks: false,
         })
     );

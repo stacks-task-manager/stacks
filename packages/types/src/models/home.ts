@@ -34,10 +34,10 @@ export interface IHomeDashboardTodoItem {
     completed: boolean;
 }
 
-/** Wire shape of the persisted home dashboard. */
+/** Wire shape of the persisted home dashboard. `updated` is an ISO string. */
 export interface IHomeDashboard {
     todos: IHomeDashboardTodoItem[];
     todoSorting: string;
     notes: string;
-    updated?: Date;
+    updated?: string;
 }

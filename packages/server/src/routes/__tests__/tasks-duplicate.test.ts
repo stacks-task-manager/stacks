@@ -43,7 +43,15 @@ it("POST /:id/duplicate replies 200 with the new task id", async () => {
     const res = await app.request(`/api/tasks/${UUID}/duplicate`, {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ projectId: UUID_2, stackId: UUID_2, top: true }),
+        body: JSON.stringify({
+            projectId: UUID_2,
+            stackId: UUID_2,
+            top: true,
+            cover: false,
+            attachments: true,
+            timelogs: true,
+            subtasks: true,
+        }),
     });
 
     expect(res.status).toBe(200);
@@ -51,7 +59,15 @@ it("POST /:id/duplicate replies 200 with the new task id", async () => {
     expect(body.data).toBe("new-task-id");
     expect(mocks.duplicate).toHaveBeenCalledWith(
         UUID,
-        expect.objectContaining({ stackId: UUID_2, projectId: UUID_2, top: true })
+        expect.objectContaining({
+            stackId: UUID_2,
+            projectId: UUID_2,
+            top: true,
+            cover: false,
+            attachments: true,
+            timelogs: true,
+            subtasks: true,
+        })
     );
 });
 

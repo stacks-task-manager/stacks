@@ -116,7 +116,7 @@ export const UnarchiveTaskSchema = z.object({
     stack: z.union([z.uuid(), z.null()]).optional(),
 });
 
-/** Duplicates a task into the given stack; the copy-toggle booleans are accepted but ignored. */
+/** Duplicates a task into the given stack with optional data copies. `comments` is not accepted. */
 export const DuplicateTaskSchema = z
     .object({
         stackId: z.union([z.uuid(), z.literal("")]).optional(),
@@ -125,7 +125,6 @@ export const DuplicateTaskSchema = z
         cover: z.boolean().optional(),
         attachments: z.boolean().optional(),
         timelogs: z.boolean().optional(),
-        comments: z.boolean().optional(),
         subtasks: z.boolean().optional(),
         partialData: z.record(z.string(), z.unknown()).optional(),
     })
