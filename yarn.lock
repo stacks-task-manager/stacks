@@ -6394,7 +6394,7 @@ __metadata:
     "@types/node": ^26.6.5
     "@types/node-emoji": ^1.8.1
     "@types/prismjs": ^1.16.2
-    "@types/react": ^19.3.0
+    "@types/react": ^19.3.3
     "@types/react-color": ^3.0.6
     "@types/react-dom": ^19.3.0
     "@types/react-leaflet": ^2.8.2
@@ -6511,7 +6511,7 @@ __metadata:
     "@types/node": ^26.6.5
     "@types/nodemailer": ^8.0.1
     "@types/pg": ^8.11.14
-    "@types/react": ^19.3.0
+    "@types/react": ^19.3.3
     "@types/react-dom": ^19.3.0
     "@types/sequelize": ^6.12.0
     esbuild: ^0.25.8
@@ -6544,7 +6544,7 @@ __metadata:
   dependencies:
     "@stacks/translations": "workspace:*"
     "@types/node": ^26.6.5
-    "@types/react": ^19.3.0
+    "@types/react": ^19.3.3
     ink: ^4.4.1
     ink-select-input: ^5.0.0
     ink-text-input: ^6.0.0
@@ -6570,7 +6570,7 @@ __metadata:
     "@stacks/types": "workspace:*"
     "@tanstack/react-query": ^5.107.1
     "@tiptap/core": 3.32.0
-    "@types/react": ~19.3.0
+    "@types/react": ~19.3.3
     axios: ^1.20.0
     babel-plugin-module-resolver: ^5.0.0
     clsx: ^2.1.1
@@ -8547,12 +8547,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:^19.3.0, @types/react@npm:~19.3.0":
-  version: 19.3.0
-  resolution: "@types/react@npm:19.3.0"
+"@types/react@npm:^19.3.3, @types/react@npm:~19.3.3":
+  version: 19.3.3
+  resolution: "@types/react@npm:19.3.3"
   dependencies:
     csstype: ^3.2.2
-  checksum: 1cc51d4b76e5855da231e8b5afbde76db000eb3fffa5a8087a93eef1c168e86f90d10b7dae08dabf7a6ac327a254604406e6ede45c952d39d24dd0da6f856790
+  checksum: 9be36f93a7334a6a3e0efec5aa600ea3ef85a553687eae7b7f644f80dc90ff376c5483ea1d4474bfce55873ceb07171348bce52178c6c7a7cea70d9549ec93c7
   languageName: node
   linkType: hard
 
