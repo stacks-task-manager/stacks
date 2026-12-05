@@ -74,6 +74,20 @@ export class DbHelper {
         return result.rows[0]?.data?.resetLink ?? null;
     }
 
+    /** Deletes the scenario-owned home dashboard row for a user (cleanupUser does not). */
+    async cleanupHomeDashboard(email: string): Promise<void> {
+        const user = await this.pool.query(`SELECT "id" FROM "users" WHERE "email" = $1 LIMIT 1`, [email]);
+        const userId = user.rows[0]?.id;
+        if (userId) {
+            await this.pool.query(`DELETE FROM "home_dashboards" WHERE "user" = $1`, [userId]);
+            const remaining = await this.pool.query(`SELECT "id" FROM "home_dashboards" WHERE "user" = $1`, [
+                userId,
+            ]);
+            if (remaining.rowCount)
+                throw new Error(`Scenario home dashboard row for ${email} remains after cleanup`);
+        }
+    }
+
     /** Deletes a user created during a test plus any queued emails it owns. */
     async cleanupUser(email: string): Promise<void> {
         const user = await this.pool.query(`SELECT "id" FROM "users" WHERE "email" = $1 LIMIT 1`, [email]);

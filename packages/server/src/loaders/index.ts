@@ -11,6 +11,7 @@ export * from "./documents";
 export * from "./emails";
 export * from "./events";
 export * from "./files";
+export * from "./home";
 export * from "./notepads";
 export * from "./notifications";
 export * from "./people";

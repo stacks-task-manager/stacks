@@ -11,6 +11,7 @@ export { default as EmailQueueEntity } from "./entities/EmailQueue.js";
 export { default as EmailTemplateEntity } from "./entities/EmailTemplate.js";
 export { default as EventEntity } from "./entities/Event.js";
 export { default as FileEntity } from "./entities/File.js";
+export { default as HomeDashboardEntity } from "./entities/HomeDashboard.js";
 export { default as NotepadEntity } from "./entities/Notepad.js";
 export { default as NotificationEntity } from "./entities/Notification.js";
 export { default as PermissionEntity } from "./entities/Permission.js";

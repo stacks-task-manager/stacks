@@ -1981,20 +1981,46 @@ var init_File = __esm({
   }
 });
 
+// src/entities/HomeDashboard.ts
+var import_sequelize13, HomeDashboardEntity, HomeDashboard_default;
+var init_HomeDashboard = __esm({
+  "src/entities/HomeDashboard.ts"() {
+    "use strict";
+    import_sequelize13 = require("sequelize");
+    init_db();
+    init_Base();
+    HomeDashboardEntity = class extends Base_default {
+    };
+    HomeDashboardEntity.initialize(
+      {
+        user: { type: import_sequelize13.DataTypes.UUID, allowNull: false },
+        todos: { type: import_sequelize13.DataTypes.JSONB, allowNull: false, defaultValue: [] },
+        todoSorting: { type: import_sequelize13.DataTypes.STRING, allowNull: false, defaultValue: "manual" },
+        notes: { type: import_sequelize13.DataTypes.TEXT, allowNull: false, defaultValue: "" }
+      },
+      {
+        tableName: "home_dashboards",
+        sequelize
+      }
+    );
+    HomeDashboard_default = HomeDashboardEntity;
+  }
+});
+
 // src/entities/Notepad.ts
-var import_sequelize13, NotepadEntity, Notepad_default;
+var import_sequelize14, NotepadEntity, Notepad_default;
 var init_Notepad = __esm({
   "src/entities/Notepad.ts"() {
     "use strict";
-    import_sequelize13 = require("sequelize");
+    import_sequelize14 = require("sequelize");
     init_db();
     init_Base();
     NotepadEntity = class extends Base_default {
     };
     NotepadEntity.initialize(
       {
-        content: { type: import_sequelize13.DataTypes.TEXT, allowNull: true, defaultValue: "" },
-        cover: { type: import_sequelize13.DataTypes.STRING, allowNull: true }
+        content: { type: import_sequelize14.DataTypes.TEXT, allowNull: true, defaultValue: "" },
+        cover: { type: import_sequelize14.DataTypes.STRING, allowNull: true }
       },
       {
         tableName: "notepads",
@@ -2008,11 +2034,11 @@ var init_Notepad = __esm({
 });
 
 // src/entities/Notification.ts
-var import_sequelize14, NotificationEntity, Notification_default;
+var import_sequelize15, NotificationEntity, Notification_default;
 var init_Notification = __esm({
   "src/entities/Notification.ts"() {
     "use strict";
-    import_sequelize14 = require("sequelize");
+    import_sequelize15 = require("sequelize");
     init_db();
     init_Base();
     init_dist();
@@ -2020,18 +2046,18 @@ var init_Notification = __esm({
     };
     NotificationEntity.initialize(
       {
-        id: { type: import_sequelize14.DataTypes.UUID, defaultValue: import_sequelize14.DataTypes.UUIDV4, primaryKey: true },
-        subject: { type: import_sequelize14.DataTypes.STRING, allowNull: false },
-        message: { type: import_sequelize14.DataTypes.TEXT, allowNull: true },
-        recipient: { type: import_sequelize14.DataTypes.UUID, allowNull: false },
-        recordId: { type: import_sequelize14.DataTypes.UUID, allowNull: true },
+        id: { type: import_sequelize15.DataTypes.UUID, defaultValue: import_sequelize15.DataTypes.UUIDV4, primaryKey: true },
+        subject: { type: import_sequelize15.DataTypes.STRING, allowNull: false },
+        message: { type: import_sequelize15.DataTypes.TEXT, allowNull: true },
+        recipient: { type: import_sequelize15.DataTypes.UUID, allowNull: false },
+        recordId: { type: import_sequelize15.DataTypes.UUID, allowNull: true },
         recordType: {
-          type: import_sequelize14.DataTypes.ENUM(...Object.values(NOTIFICATION_RECORD_TYPE)),
+          type: import_sequelize15.DataTypes.ENUM(...Object.values(NOTIFICATION_RECORD_TYPE)),
           allowNull: true
         },
-        data: { type: import_sequelize14.DataTypes.JSON, allowNull: true, defaultValue: [] },
-        read: { type: import_sequelize14.DataTypes.BOOLEAN, defaultValue: false, allowNull: true },
-        readOn: { type: import_sequelize14.DataTypes.DATE, allowNull: true }
+        data: { type: import_sequelize15.DataTypes.JSON, allowNull: true, defaultValue: [] },
+        read: { type: import_sequelize15.DataTypes.BOOLEAN, defaultValue: false, allowNull: true },
+        readOn: { type: import_sequelize15.DataTypes.DATE, allowNull: true }
       },
       {
         tableName: "notifications",
@@ -2044,23 +2070,23 @@ var init_Notification = __esm({
 });
 
 // src/entities/Permission.ts
-var import_sequelize15, PermissionEntity, Permission_default;
+var import_sequelize16, PermissionEntity, Permission_default;
 var init_Permission = __esm({
   "src/entities/Permission.ts"() {
     "use strict";
-    import_sequelize15 = require("sequelize");
+    import_sequelize16 = require("sequelize");
     init_db();
     init_Base();
     PermissionEntity = class extends Base_default {
     };
     PermissionEntity.initialize(
       {
-        id: { type: import_sequelize15.DataTypes.UUID, defaultValue: import_sequelize15.DataTypes.UUIDV4, primaryKey: true },
-        owner: { type: import_sequelize15.DataTypes.UUID, allowNull: false },
-        isPublic: { type: import_sequelize15.DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
-        visibleUsers: { type: import_sequelize15.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        visibleRoles: { type: import_sequelize15.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        type: { type: import_sequelize15.DataTypes.STRING, allowNull: false, defaultValue: "" }
+        id: { type: import_sequelize16.DataTypes.UUID, defaultValue: import_sequelize16.DataTypes.UUIDV4, primaryKey: true },
+        owner: { type: import_sequelize16.DataTypes.UUID, allowNull: false },
+        isPublic: { type: import_sequelize16.DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+        visibleUsers: { type: import_sequelize16.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        visibleRoles: { type: import_sequelize16.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        type: { type: import_sequelize16.DataTypes.STRING, allowNull: false, defaultValue: "" }
       },
       {
         tableName: "permissions",
@@ -2074,19 +2100,19 @@ var init_Permission = __esm({
 });
 
 // src/entities/Preference.ts
-var import_sequelize16, PreferenceEntity, Preference_default;
+var import_sequelize17, PreferenceEntity, Preference_default;
 var init_Preference = __esm({
   "src/entities/Preference.ts"() {
     "use strict";
-    import_sequelize16 = require("sequelize");
+    import_sequelize17 = require("sequelize");
     init_db();
     init_Base();
     PreferenceEntity = class extends Base_default {
     };
     PreferenceEntity.initialize(
       {
-        userId: { type: import_sequelize16.DataTypes.UUID, allowNull: false },
-        preferences: { type: import_sequelize16.DataTypes.JSONB, allowNull: false, defaultValue: {} }
+        userId: { type: import_sequelize17.DataTypes.UUID, allowNull: false },
+        preferences: { type: import_sequelize17.DataTypes.JSONB, allowNull: false, defaultValue: {} }
       },
       {
         tableName: "preferences",
@@ -2098,33 +2124,33 @@ var init_Preference = __esm({
 });
 
 // src/entities/Project.ts
-var import_sequelize17, ProjectEntity, Project_default;
+var import_sequelize18, ProjectEntity, Project_default;
 var init_Project = __esm({
   "src/entities/Project.ts"() {
     "use strict";
-    import_sequelize17 = require("sequelize");
+    import_sequelize18 = require("sequelize");
     init_db();
     init_Base();
     ProjectEntity = class extends Base_default {
     };
     ProjectEntity.initialize(
       {
-        description: { type: import_sequelize17.DataTypes.TEXT, allowNull: true },
-        notes: { type: import_sequelize17.DataTypes.TEXT, allowNull: true },
-        startDate: { type: import_sequelize17.DataTypes.DATE, allowNull: true },
-        endDate: { type: import_sequelize17.DataTypes.DATE, allowNull: true },
-        health: { type: import_sequelize17.DataTypes.STRING, allowNull: true },
-        company: { type: import_sequelize17.DataTypes.UUID, allowNull: true },
-        projectOwner: { type: import_sequelize17.DataTypes.UUID, allowNull: true },
-        approvers: { type: import_sequelize17.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        automations: { type: import_sequelize17.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        currency: { type: import_sequelize17.DataTypes.STRING, allowNull: true, defaultValue: "USD" },
-        hourlyRate: { type: import_sequelize17.DataTypes.FLOAT, allowNull: true, defaultValue: 0 },
-        fields: { type: import_sequelize17.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        backgroundUrl: { type: import_sequelize17.DataTypes.STRING, allowNull: true, defaultValue: "" },
-        includeSubtasks: { type: import_sequelize17.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        estimate: { type: import_sequelize17.DataTypes.INTEGER, allowNull: true },
-        stacksOrder: { type: import_sequelize17.DataTypes.JSONB, allowNull: true, defaultValue: [] }
+        description: { type: import_sequelize18.DataTypes.TEXT, allowNull: true },
+        notes: { type: import_sequelize18.DataTypes.TEXT, allowNull: true },
+        startDate: { type: import_sequelize18.DataTypes.DATE, allowNull: true },
+        endDate: { type: import_sequelize18.DataTypes.DATE, allowNull: true },
+        health: { type: import_sequelize18.DataTypes.STRING, allowNull: true },
+        company: { type: import_sequelize18.DataTypes.UUID, allowNull: true },
+        projectOwner: { type: import_sequelize18.DataTypes.UUID, allowNull: true },
+        approvers: { type: import_sequelize18.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        automations: { type: import_sequelize18.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        currency: { type: import_sequelize18.DataTypes.STRING, allowNull: true, defaultValue: "USD" },
+        hourlyRate: { type: import_sequelize18.DataTypes.FLOAT, allowNull: true, defaultValue: 0 },
+        fields: { type: import_sequelize18.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        backgroundUrl: { type: import_sequelize18.DataTypes.STRING, allowNull: true, defaultValue: "" },
+        includeSubtasks: { type: import_sequelize18.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        estimate: { type: import_sequelize18.DataTypes.INTEGER, allowNull: true },
+        stacksOrder: { type: import_sequelize18.DataTypes.JSONB, allowNull: true, defaultValue: [] }
       },
       {
         tableName: "projects",
@@ -2138,30 +2164,30 @@ var init_Project = __esm({
 });
 
 // src/entities/Reminder.ts
-var import_sequelize18, ReminderEntity, Reminder_default;
+var import_sequelize19, ReminderEntity, Reminder_default;
 var init_Reminder = __esm({
   "src/entities/Reminder.ts"() {
     "use strict";
-    import_sequelize18 = require("sequelize");
+    import_sequelize19 = require("sequelize");
     init_db();
     init_Base();
     ReminderEntity = class extends Base_default {
     };
     ReminderEntity.init(
       {
-        id: { type: import_sequelize18.DataTypes.UUID, defaultValue: import_sequelize18.DataTypes.UUIDV4, primaryKey: true },
-        title: { type: import_sequelize18.DataTypes.STRING, allowNull: false },
-        subtitle: { type: import_sequelize18.DataTypes.STRING, allowNull: true },
-        recordId: { type: import_sequelize18.DataTypes.UUID, allowNull: false },
-        recordType: { type: import_sequelize18.DataTypes.STRING, allowNull: false },
-        date: { type: import_sequelize18.DataTypes.DATE, allowNull: false },
-        delivered: { type: import_sequelize18.DataTypes.DATE, defaultValue: import_sequelize18.DataTypes.NOW, allowNull: false },
-        tenant: { type: import_sequelize18.DataTypes.STRING, allowNull: false },
-        createdBy: { type: import_sequelize18.DataTypes.STRING, allowNull: false },
-        deletedBy: { type: import_sequelize18.DataTypes.UUID, allowNull: true },
-        created: { type: import_sequelize18.DataTypes.DATE, defaultValue: import_sequelize18.DataTypes.NOW, allowNull: false },
-        updated: { type: import_sequelize18.DataTypes.DATE, defaultValue: import_sequelize18.DataTypes.NOW, allowNull: false },
-        deleted: { type: import_sequelize18.DataTypes.DATE, allowNull: true }
+        id: { type: import_sequelize19.DataTypes.UUID, defaultValue: import_sequelize19.DataTypes.UUIDV4, primaryKey: true },
+        title: { type: import_sequelize19.DataTypes.STRING, allowNull: false },
+        subtitle: { type: import_sequelize19.DataTypes.STRING, allowNull: true },
+        recordId: { type: import_sequelize19.DataTypes.UUID, allowNull: false },
+        recordType: { type: import_sequelize19.DataTypes.STRING, allowNull: false },
+        date: { type: import_sequelize19.DataTypes.DATE, allowNull: false },
+        delivered: { type: import_sequelize19.DataTypes.DATE, defaultValue: import_sequelize19.DataTypes.NOW, allowNull: false },
+        tenant: { type: import_sequelize19.DataTypes.STRING, allowNull: false },
+        createdBy: { type: import_sequelize19.DataTypes.STRING, allowNull: false },
+        deletedBy: { type: import_sequelize19.DataTypes.UUID, allowNull: true },
+        created: { type: import_sequelize19.DataTypes.DATE, defaultValue: import_sequelize19.DataTypes.NOW, allowNull: false },
+        updated: { type: import_sequelize19.DataTypes.DATE, defaultValue: import_sequelize19.DataTypes.NOW, allowNull: false },
+        deleted: { type: import_sequelize19.DataTypes.DATE, allowNull: true }
       },
       {
         tableName: "reminders",
@@ -2174,11 +2200,11 @@ var init_Reminder = __esm({
 });
 
 // src/entities/Report.ts
-var import_sequelize19, ReportEntity, Report_default;
+var import_sequelize20, ReportEntity, Report_default;
 var init_Report = __esm({
   "src/entities/Report.ts"() {
     "use strict";
-    import_sequelize19 = require("sequelize");
+    import_sequelize20 = require("sequelize");
     init_db();
     init_Base();
     init_dist();
@@ -2187,15 +2213,15 @@ var init_Report = __esm({
     ReportEntity.initialize(
       {
         project: {
-          type: import_sequelize19.DataTypes.UUID,
+          type: import_sequelize20.DataTypes.UUID,
           allowNull: false
         },
         data: {
-          type: import_sequelize19.DataTypes.JSONB,
+          type: import_sequelize20.DataTypes.JSONB,
           allowNull: false
         },
         type: {
-          type: import_sequelize19.DataTypes.ENUM(...Object.values(REPORT_TYPE)),
+          type: import_sequelize20.DataTypes.ENUM(...Object.values(REPORT_TYPE)),
           allowNull: false
         }
       },
@@ -2210,21 +2236,21 @@ var init_Report = __esm({
 });
 
 // src/entities/Role.ts
-var import_sequelize20, RoleEntity, Role_default;
+var import_sequelize21, RoleEntity, Role_default;
 var init_Role = __esm({
   "src/entities/Role.ts"() {
     "use strict";
-    import_sequelize20 = require("sequelize");
+    import_sequelize21 = require("sequelize");
     init_db();
     init_Base();
     RoleEntity = class extends Base_default {
     };
     RoleEntity.initialize(
       {
-        title: { type: import_sequelize20.DataTypes.STRING, allowNull: false },
-        description: { type: import_sequelize20.DataTypes.STRING, allowNull: true },
-        access: { type: import_sequelize20.DataTypes.JSON, allowNull: false, defaultValue: {} },
-        disabled: { type: import_sequelize20.DataTypes.BOOLEAN, defaultValue: false, allowNull: false }
+        title: { type: import_sequelize21.DataTypes.STRING, allowNull: false },
+        description: { type: import_sequelize21.DataTypes.STRING, allowNull: true },
+        access: { type: import_sequelize21.DataTypes.JSON, allowNull: false, defaultValue: {} },
+        disabled: { type: import_sequelize21.DataTypes.BOOLEAN, defaultValue: false, allowNull: false }
       },
       {
         tableName: "roles",
@@ -2236,24 +2262,24 @@ var init_Role = __esm({
 });
 
 // src/entities/Stack.ts
-var import_sequelize21, StackEntity, Stack_default;
+var import_sequelize22, StackEntity, Stack_default;
 var init_Stack = __esm({
   "src/entities/Stack.ts"() {
     "use strict";
-    import_sequelize21 = require("sequelize");
+    import_sequelize22 = require("sequelize");
     init_db();
     init_Base();
     StackEntity = class extends Base_default {
     };
     StackEntity.initialize(
       {
-        title: { type: import_sequelize21.DataTypes.STRING, allowNull: false },
-        project: { type: import_sequelize21.DataTypes.UUID, allowNull: false },
-        collapsed: { type: import_sequelize21.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        tint: { type: import_sequelize21.DataTypes.STRING, allowNull: true },
-        maxTasks: { type: import_sequelize21.DataTypes.INTEGER, allowNull: true },
-        sorting: { type: import_sequelize21.DataTypes.STRING, allowNull: true },
-        tasksOrder: { type: import_sequelize21.DataTypes.JSONB, allowNull: true, defaultValue: [] }
+        title: { type: import_sequelize22.DataTypes.STRING, allowNull: false },
+        project: { type: import_sequelize22.DataTypes.UUID, allowNull: false },
+        collapsed: { type: import_sequelize22.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        tint: { type: import_sequelize22.DataTypes.STRING, allowNull: true },
+        maxTasks: { type: import_sequelize22.DataTypes.INTEGER, allowNull: true },
+        sorting: { type: import_sequelize22.DataTypes.STRING, allowNull: true },
+        tasksOrder: { type: import_sequelize22.DataTypes.JSONB, allowNull: true, defaultValue: [] }
       },
       {
         tableName: "stacks",
@@ -2265,11 +2291,11 @@ var init_Stack = __esm({
 });
 
 // src/entities/Tag.ts
-var import_sequelize22, TagEntity, Tag_default;
+var import_sequelize23, TagEntity, Tag_default;
 var init_Tag = __esm({
   "src/entities/Tag.ts"() {
     "use strict";
-    import_sequelize22 = require("sequelize");
+    import_sequelize23 = require("sequelize");
     init_db();
     init_Base();
     init_dist();
@@ -2277,11 +2303,11 @@ var init_Tag = __esm({
     };
     TagEntity.initialize(
       {
-        title: { type: import_sequelize22.DataTypes.STRING, allowNull: false },
-        color: { type: import_sequelize22.DataTypes.STRING, allowNull: false },
-        section: { type: import_sequelize22.DataTypes.ENUM(...Object.values(TAGSECTION)), allowNull: false },
-        type: { type: import_sequelize22.DataTypes.ENUM(...Object.values(TAGTYPE)), allowNull: false },
-        parent: { type: import_sequelize22.DataTypes.UUID, allowNull: true }
+        title: { type: import_sequelize23.DataTypes.STRING, allowNull: false },
+        color: { type: import_sequelize23.DataTypes.STRING, allowNull: false },
+        section: { type: import_sequelize23.DataTypes.ENUM(...Object.values(TAGSECTION)), allowNull: false },
+        type: { type: import_sequelize23.DataTypes.ENUM(...Object.values(TAGTYPE)), allowNull: false },
+        parent: { type: import_sequelize23.DataTypes.UUID, allowNull: true }
       },
       {
         tableName: "tags",
@@ -2293,48 +2319,48 @@ var init_Tag = __esm({
 });
 
 // src/entities/Task.ts
-var import_sequelize23, TaskEntity, Task_default;
+var import_sequelize24, TaskEntity, Task_default;
 var init_Task = __esm({
   "src/entities/Task.ts"() {
     "use strict";
-    import_sequelize23 = require("sequelize");
+    import_sequelize24 = require("sequelize");
     init_db();
     init_Base();
     TaskEntity = class extends Base_default {
     };
     TaskEntity.initialize(
       {
-        title: { type: import_sequelize23.DataTypes.TEXT, allowNull: false },
-        description: { type: import_sequelize23.DataTypes.TEXT, allowNull: true },
-        project: { type: import_sequelize23.DataTypes.UUID, allowNull: false },
-        stack: { type: import_sequelize23.DataTypes.UUID, allowNull: false },
-        startdate: { type: import_sequelize23.DataTypes.DATE, allowNull: true },
-        duedate: { type: import_sequelize23.DataTypes.DATE, allowNull: true },
-        dodate: { type: import_sequelize23.DataTypes.DATE, allowNull: true },
-        cover: { type: import_sequelize23.DataTypes.STRING, allowNull: true },
-        done: { type: import_sequelize23.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        estimate: { type: import_sequelize23.DataTypes.INTEGER, allowNull: true, defaultValue: 0 },
-        progress: { type: import_sequelize23.DataTypes.INTEGER, allowNull: true },
-        hourlyRate: { type: import_sequelize23.DataTypes.FLOAT, allowNull: true, defaultValue: null },
+        title: { type: import_sequelize24.DataTypes.TEXT, allowNull: false },
+        description: { type: import_sequelize24.DataTypes.TEXT, allowNull: true },
+        project: { type: import_sequelize24.DataTypes.UUID, allowNull: false },
+        stack: { type: import_sequelize24.DataTypes.UUID, allowNull: false },
+        startdate: { type: import_sequelize24.DataTypes.DATE, allowNull: true },
+        duedate: { type: import_sequelize24.DataTypes.DATE, allowNull: true },
+        dodate: { type: import_sequelize24.DataTypes.DATE, allowNull: true },
+        cover: { type: import_sequelize24.DataTypes.STRING, allowNull: true },
+        done: { type: import_sequelize24.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        estimate: { type: import_sequelize24.DataTypes.INTEGER, allowNull: true, defaultValue: 0 },
+        progress: { type: import_sequelize24.DataTypes.INTEGER, allowNull: true },
+        hourlyRate: { type: import_sequelize24.DataTypes.FLOAT, allowNull: true, defaultValue: null },
         priority: {
-          type: import_sequelize23.DataTypes.ENUM("critical", "high", "medium", "low", "none"),
+          type: import_sequelize24.DataTypes.ENUM("critical", "high", "medium", "low", "none"),
           allowNull: true,
           defaultValue: "none"
         },
-        parent: { type: import_sequelize23.DataTypes.STRING, allowNull: true },
-        subtasksOrder: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        sprint: { type: import_sequelize23.DataTypes.STRING, allowNull: true },
-        tint: { type: import_sequelize23.DataTypes.STRING, allowNull: true },
-        dependencies: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        assignees: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        tags: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        status: { type: import_sequelize23.DataTypes.UUID, allowNull: true },
-        repeats: { type: import_sequelize23.DataTypes.JSONB, allowNull: true },
-        links: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        locations: { type: import_sequelize23.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        timeSpent: { type: import_sequelize23.DataTypes.INTEGER, allowNull: true, defaultValue: 0 },
-        completed: { type: import_sequelize23.DataTypes.DATE, allowNull: true },
-        archived: { type: import_sequelize23.DataTypes.DATE, allowNull: true }
+        parent: { type: import_sequelize24.DataTypes.STRING, allowNull: true },
+        subtasksOrder: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        sprint: { type: import_sequelize24.DataTypes.STRING, allowNull: true },
+        tint: { type: import_sequelize24.DataTypes.STRING, allowNull: true },
+        dependencies: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        assignees: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        tags: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        status: { type: import_sequelize24.DataTypes.UUID, allowNull: true },
+        repeats: { type: import_sequelize24.DataTypes.JSONB, allowNull: true },
+        links: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        locations: { type: import_sequelize24.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        timeSpent: { type: import_sequelize24.DataTypes.INTEGER, allowNull: true, defaultValue: 0 },
+        completed: { type: import_sequelize24.DataTypes.DATE, allowNull: true },
+        archived: { type: import_sequelize24.DataTypes.DATE, allowNull: true }
       },
       {
         tableName: "tasks",
@@ -2346,24 +2372,24 @@ var init_Task = __esm({
 });
 
 // src/entities/Tenant.ts
-var import_sequelize24, TenantEntity, Tenant_default;
+var import_sequelize25, TenantEntity, Tenant_default;
 var init_Tenant = __esm({
   "src/entities/Tenant.ts"() {
     "use strict";
-    import_sequelize24 = require("sequelize");
+    import_sequelize25 = require("sequelize");
     init_db();
     init_Base();
     TenantEntity = class extends Base_default {
     };
     TenantEntity.init(
       {
-        id: { type: import_sequelize24.DataTypes.UUID, defaultValue: import_sequelize24.DataTypes.UUIDV4, primaryKey: true },
-        title: { type: import_sequelize24.DataTypes.STRING, allowNull: false },
-        description: { type: import_sequelize24.DataTypes.STRING, allowNull: true },
-        disabled: { type: import_sequelize24.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        expiry: { type: import_sequelize24.DataTypes.DATE, allowNull: false },
-        created: { type: import_sequelize24.DataTypes.DATE, defaultValue: import_sequelize24.DataTypes.NOW, allowNull: false },
-        updated: { type: import_sequelize24.DataTypes.DATE, defaultValue: import_sequelize24.DataTypes.NOW, allowNull: false }
+        id: { type: import_sequelize25.DataTypes.UUID, defaultValue: import_sequelize25.DataTypes.UUIDV4, primaryKey: true },
+        title: { type: import_sequelize25.DataTypes.STRING, allowNull: false },
+        description: { type: import_sequelize25.DataTypes.STRING, allowNull: true },
+        disabled: { type: import_sequelize25.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        expiry: { type: import_sequelize25.DataTypes.DATE, allowNull: false },
+        created: { type: import_sequelize25.DataTypes.DATE, defaultValue: import_sequelize25.DataTypes.NOW, allowNull: false },
+        updated: { type: import_sequelize25.DataTypes.DATE, defaultValue: import_sequelize25.DataTypes.NOW, allowNull: false }
       },
       {
         tableName: "tenants",
@@ -2377,11 +2403,11 @@ var init_Tenant = __esm({
 });
 
 // src/entities/Timelog.ts
-var import_sequelize25, TimelogEntity, Timelog_default;
+var import_sequelize26, TimelogEntity, Timelog_default;
 var init_Timelog = __esm({
   "src/entities/Timelog.ts"() {
     "use strict";
-    import_sequelize25 = require("sequelize");
+    import_sequelize26 = require("sequelize");
     init_db();
     init_Base();
     init_dist();
@@ -2390,56 +2416,56 @@ var init_Timelog = __esm({
     TimelogEntity.initialize(
       {
         description: {
-          type: import_sequelize25.DataTypes.STRING,
+          type: import_sequelize26.DataTypes.STRING,
           allowNull: false
         },
         date: {
-          type: import_sequelize25.DataTypes.DATE,
+          type: import_sequelize26.DataTypes.DATE,
           allowNull: false
         },
         duration: {
-          type: import_sequelize25.DataTypes.INTEGER,
+          type: import_sequelize26.DataTypes.INTEGER,
           allowNull: false
         },
         billable: {
-          type: import_sequelize25.DataTypes.BOOLEAN,
+          type: import_sequelize26.DataTypes.BOOLEAN,
           allowNull: true,
           defaultValue: false
         },
         billed: {
-          type: import_sequelize25.DataTypes.BOOLEAN,
+          type: import_sequelize26.DataTypes.BOOLEAN,
           allowNull: true,
           defaultValue: false
         },
         person: {
-          type: import_sequelize25.DataTypes.UUID,
+          type: import_sequelize26.DataTypes.UUID,
           allowNull: false
         },
         project: {
-          type: import_sequelize25.DataTypes.UUID,
+          type: import_sequelize26.DataTypes.UUID,
           allowNull: false
         },
         task: {
-          type: import_sequelize25.DataTypes.UUID,
+          type: import_sequelize26.DataTypes.UUID,
           allowNull: false
         },
         status: {
-          type: import_sequelize25.DataTypes.ENUM(...Object.values(TIMELOG_STATUS)),
+          type: import_sequelize26.DataTypes.ENUM(...Object.values(TIMELOG_STATUS)),
           allowNull: true,
           defaultValue: TIMELOG_STATUS.PENDING
         },
         approvedBy: {
-          type: import_sequelize25.DataTypes.UUID,
+          type: import_sequelize26.DataTypes.UUID,
           allowNull: true,
           defaultValue: null
         },
         approvedOn: {
-          type: import_sequelize25.DataTypes.DATE,
+          type: import_sequelize26.DataTypes.DATE,
           allowNull: true,
           defaultValue: null
         },
         rejectReason: {
-          type: import_sequelize25.DataTypes.STRING,
+          type: import_sequelize26.DataTypes.STRING,
           allowNull: true,
           defaultValue: null
         }
@@ -2455,11 +2481,11 @@ var init_Timelog = __esm({
 });
 
 // src/entities/User.ts
-var import_sequelize26, UserEntity, User_default;
+var import_sequelize27, UserEntity, User_default;
 var init_User = __esm({
   "src/entities/User.ts"() {
     "use strict";
-    import_sequelize26 = require("sequelize");
+    import_sequelize27 = require("sequelize");
     init_db();
     init_Base();
     init_dist();
@@ -2467,65 +2493,65 @@ var init_User = __esm({
     };
     UserEntity.init(
       {
-        id: { type: import_sequelize26.DataTypes.UUID, defaultValue: import_sequelize26.DataTypes.UUIDV4, primaryKey: true },
-        email: { type: import_sequelize26.DataTypes.STRING, allowNull: false },
-        password: { type: import_sequelize26.DataTypes.STRING, allowNull: false },
-        firstName: { type: import_sequelize26.DataTypes.STRING, allowNull: false },
-        lastName: { type: import_sequelize26.DataTypes.STRING, allowNull: false },
-        avatar: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
+        id: { type: import_sequelize27.DataTypes.UUID, defaultValue: import_sequelize27.DataTypes.UUIDV4, primaryKey: true },
+        email: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
+        password: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
+        firstName: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
+        lastName: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
+        avatar: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
         gender: {
-          type: import_sequelize26.DataTypes.ENUM(...Object.values(PEOPLE_GENDER)),
+          type: import_sequelize27.DataTypes.ENUM(...Object.values(PEOPLE_GENDER)),
           allowNull: true,
           defaultValue: PEOPLE_GENDER.OTHER
         },
-        nickname: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        title: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        jobTitle: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        company: { type: import_sequelize26.DataTypes.UUID, allowNull: true },
-        officePhone: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        cellPhone: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        homePhone: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        fax: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        address: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        county: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        zip: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        city: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        country: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        address2: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        website: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        notes: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        socialTwitter: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        socialFacebook: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        socialLinkedin: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        socialInstagram: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        socialOther: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        personalId: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        userId: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        tags: { type: import_sequelize26.DataTypes.JSONB, allowNull: true, defaultValue: [] },
-        status: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        role: { type: import_sequelize26.DataTypes.UUID, allowNull: false },
-        birthday: { type: import_sequelize26.DataTypes.DATE, allowNull: true },
-        hourlyRates: { type: import_sequelize26.DataTypes.JSONB, allowNull: true, defaultValue: {} },
-        tenant: { type: import_sequelize26.DataTypes.STRING, allowNull: false },
-        admin: { type: import_sequelize26.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        real: { type: import_sequelize26.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        onlineStatus: { type: import_sequelize26.DataTypes.ENUM(...Object.values(USER_ONLINE_STATUS)), allowNull: true },
-        disabled: { type: import_sequelize26.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        system: { type: import_sequelize26.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
-        token: { type: import_sequelize26.DataTypes.STRING, allowNull: true, defaultValue: null },
-        activationTokenHash: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        activationTokenExpiresAt: { type: import_sequelize26.DataTypes.DATE, allowNull: true },
-        passwordResetTokenHash: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        passwordResetTokenExpiresAt: { type: import_sequelize26.DataTypes.DATE, allowNull: true },
-        pendingEmail: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        emailChangeTokenHash: { type: import_sequelize26.DataTypes.STRING, allowNull: true },
-        emailChangeTokenExpiresAt: { type: import_sequelize26.DataTypes.DATE, allowNull: true },
-        oauthTokens: { type: import_sequelize26.DataTypes.JSONB, allowNull: true, defaultValue: {} },
-        deletedBy: { type: import_sequelize26.DataTypes.UUID, allowNull: true },
-        lastOnline: { type: import_sequelize26.DataTypes.DATE, allowNull: true },
-        created: { type: import_sequelize26.DataTypes.DATE, defaultValue: import_sequelize26.DataTypes.NOW, allowNull: false },
-        updated: { type: import_sequelize26.DataTypes.DATE, defaultValue: import_sequelize26.DataTypes.NOW, allowNull: false },
-        deleted: { type: import_sequelize26.DataTypes.DATE, allowNull: true }
+        nickname: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        title: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        jobTitle: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        company: { type: import_sequelize27.DataTypes.UUID, allowNull: true },
+        officePhone: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        cellPhone: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        homePhone: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        fax: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        address: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        county: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        zip: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        city: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        country: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        address2: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        website: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        notes: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        socialTwitter: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        socialFacebook: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        socialLinkedin: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        socialInstagram: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        socialOther: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        personalId: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        userId: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        tags: { type: import_sequelize27.DataTypes.JSONB, allowNull: true, defaultValue: [] },
+        status: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        role: { type: import_sequelize27.DataTypes.UUID, allowNull: false },
+        birthday: { type: import_sequelize27.DataTypes.DATE, allowNull: true },
+        hourlyRates: { type: import_sequelize27.DataTypes.JSONB, allowNull: true, defaultValue: {} },
+        tenant: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
+        admin: { type: import_sequelize27.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        real: { type: import_sequelize27.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        onlineStatus: { type: import_sequelize27.DataTypes.ENUM(...Object.values(USER_ONLINE_STATUS)), allowNull: true },
+        disabled: { type: import_sequelize27.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        system: { type: import_sequelize27.DataTypes.BOOLEAN, allowNull: true, defaultValue: false },
+        token: { type: import_sequelize27.DataTypes.STRING, allowNull: true, defaultValue: null },
+        activationTokenHash: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        activationTokenExpiresAt: { type: import_sequelize27.DataTypes.DATE, allowNull: true },
+        passwordResetTokenHash: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        passwordResetTokenExpiresAt: { type: import_sequelize27.DataTypes.DATE, allowNull: true },
+        pendingEmail: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        emailChangeTokenHash: { type: import_sequelize27.DataTypes.STRING, allowNull: true },
+        emailChangeTokenExpiresAt: { type: import_sequelize27.DataTypes.DATE, allowNull: true },
+        oauthTokens: { type: import_sequelize27.DataTypes.JSONB, allowNull: true, defaultValue: {} },
+        deletedBy: { type: import_sequelize27.DataTypes.UUID, allowNull: true },
+        lastOnline: { type: import_sequelize27.DataTypes.DATE, allowNull: true },
+        created: { type: import_sequelize27.DataTypes.DATE, defaultValue: import_sequelize27.DataTypes.NOW, allowNull: false },
+        updated: { type: import_sequelize27.DataTypes.DATE, defaultValue: import_sequelize27.DataTypes.NOW, allowNull: false },
+        deleted: { type: import_sequelize27.DataTypes.DATE, allowNull: true }
       },
       {
         tableName: "users",
@@ -2545,19 +2571,19 @@ var init_User = __esm({
 });
 
 // src/entities/Workbook.ts
-var import_sequelize27, WorkbookEntity, Workbook_default;
+var import_sequelize28, WorkbookEntity, Workbook_default;
 var init_Workbook = __esm({
   "src/entities/Workbook.ts"() {
     "use strict";
-    import_sequelize27 = require("sequelize");
+    import_sequelize28 = require("sequelize");
     init_db();
     init_Base();
     WorkbookEntity = class extends Base_default {
     };
     WorkbookEntity.initialize(
       {
-        title: { type: import_sequelize27.DataTypes.STRING, allowNull: false },
-        filters: { type: import_sequelize27.DataTypes.JSONB, allowNull: false, defaultValue: {} }
+        title: { type: import_sequelize28.DataTypes.STRING, allowNull: false },
+        filters: { type: import_sequelize28.DataTypes.JSONB, allowNull: false, defaultValue: {} }
       },
       {
         tableName: "workbooks",
@@ -2569,22 +2595,22 @@ var init_Workbook = __esm({
 });
 
 // src/entities/Session.ts
-var import_sequelize28, SessionEntity, Session_default;
+var import_sequelize29, SessionEntity, Session_default;
 var init_Session = __esm({
   "src/entities/Session.ts"() {
     "use strict";
-    import_sequelize28 = require("sequelize");
+    import_sequelize29 = require("sequelize");
     init_db();
-    SessionEntity = class extends import_sequelize28.Model {
+    SessionEntity = class extends import_sequelize29.Model {
     };
     SessionEntity.init(
       {
-        id: { type: import_sequelize28.DataTypes.UUID, defaultValue: import_sequelize28.DataTypes.UUIDV4, primaryKey: true },
-        userId: { type: import_sequelize28.DataTypes.UUID, allowNull: false },
-        tenant: { type: import_sequelize28.DataTypes.UUID, allowNull: false },
-        createdAt: { type: import_sequelize28.DataTypes.DATE, allowNull: false, defaultValue: import_sequelize28.DataTypes.NOW },
-        expiresAt: { type: import_sequelize28.DataTypes.DATE, allowNull: false },
-        revokedAt: { type: import_sequelize28.DataTypes.DATE, allowNull: true }
+        id: { type: import_sequelize29.DataTypes.UUID, defaultValue: import_sequelize29.DataTypes.UUIDV4, primaryKey: true },
+        userId: { type: import_sequelize29.DataTypes.UUID, allowNull: false },
+        tenant: { type: import_sequelize29.DataTypes.UUID, allowNull: false },
+        createdAt: { type: import_sequelize29.DataTypes.DATE, allowNull: false, defaultValue: import_sequelize29.DataTypes.NOW },
+        expiresAt: { type: import_sequelize29.DataTypes.DATE, allowNull: false },
+        revokedAt: { type: import_sequelize29.DataTypes.DATE, allowNull: true }
       },
       {
         sequelize,
@@ -2604,26 +2630,26 @@ var init_Session = __esm({
 });
 
 // src/entities/OAuthAttempt.ts
-var import_sequelize29, OAuthAttemptEntity, OAuthAttempt_default;
+var import_sequelize30, OAuthAttemptEntity, OAuthAttempt_default;
 var init_OAuthAttempt = __esm({
   "src/entities/OAuthAttempt.ts"() {
     "use strict";
-    import_sequelize29 = require("sequelize");
+    import_sequelize30 = require("sequelize");
     init_db();
-    OAuthAttemptEntity = class extends import_sequelize29.Model {
+    OAuthAttemptEntity = class extends import_sequelize30.Model {
     };
     OAuthAttemptEntity.init(
       {
-        id: { type: import_sequelize29.DataTypes.UUID, defaultValue: import_sequelize29.DataTypes.UUIDV4, primaryKey: true },
-        userId: { type: import_sequelize29.DataTypes.UUID, allowNull: false },
-        tenant: { type: import_sequelize29.DataTypes.UUID, allowNull: false },
-        sid: { type: import_sequelize29.DataTypes.UUID, allowNull: false },
-        stateHash: { type: import_sequelize29.DataTypes.STRING(64), allowNull: false, unique: true },
-        nonceHash: { type: import_sequelize29.DataTypes.STRING(64), allowNull: false },
-        codeVerifier: { type: import_sequelize29.DataTypes.TEXT, allowNull: false },
-        createdAt: { type: import_sequelize29.DataTypes.DATE, allowNull: false, defaultValue: import_sequelize29.DataTypes.NOW },
-        expiresAt: { type: import_sequelize29.DataTypes.DATE, allowNull: false },
-        consumedAt: { type: import_sequelize29.DataTypes.DATE, allowNull: true }
+        id: { type: import_sequelize30.DataTypes.UUID, defaultValue: import_sequelize30.DataTypes.UUIDV4, primaryKey: true },
+        userId: { type: import_sequelize30.DataTypes.UUID, allowNull: false },
+        tenant: { type: import_sequelize30.DataTypes.UUID, allowNull: false },
+        sid: { type: import_sequelize30.DataTypes.UUID, allowNull: false },
+        stateHash: { type: import_sequelize30.DataTypes.STRING(64), allowNull: false, unique: true },
+        nonceHash: { type: import_sequelize30.DataTypes.STRING(64), allowNull: false },
+        codeVerifier: { type: import_sequelize30.DataTypes.TEXT, allowNull: false },
+        createdAt: { type: import_sequelize30.DataTypes.DATE, allowNull: false, defaultValue: import_sequelize30.DataTypes.NOW },
+        expiresAt: { type: import_sequelize30.DataTypes.DATE, allowNull: false },
+        consumedAt: { type: import_sequelize30.DataTypes.DATE, allowNull: true }
       },
       {
         sequelize,
@@ -2637,20 +2663,20 @@ var init_OAuthAttempt = __esm({
 });
 
 // src/entities/RateLimitCounter.ts
-var import_sequelize30, RateLimitCounterEntity, RateLimitCounter_default;
+var import_sequelize31, RateLimitCounterEntity, RateLimitCounter_default;
 var init_RateLimitCounter = __esm({
   "src/entities/RateLimitCounter.ts"() {
     "use strict";
-    import_sequelize30 = require("sequelize");
+    import_sequelize31 = require("sequelize");
     init_db();
-    RateLimitCounterEntity = class extends import_sequelize30.Model {
+    RateLimitCounterEntity = class extends import_sequelize31.Model {
     };
     RateLimitCounterEntity.init(
       {
-        keyHash: { type: import_sequelize30.DataTypes.STRING(64), primaryKey: true, allowNull: false },
-        windowStart: { type: import_sequelize30.DataTypes.BIGINT, primaryKey: true, allowNull: false },
-        hits: { type: import_sequelize30.DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
-        expiresAt: { type: import_sequelize30.DataTypes.DATE, allowNull: false }
+        keyHash: { type: import_sequelize31.DataTypes.STRING(64), primaryKey: true, allowNull: false },
+        windowStart: { type: import_sequelize31.DataTypes.BIGINT, primaryKey: true, allowNull: false },
+        hits: { type: import_sequelize31.DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        expiresAt: { type: import_sequelize31.DataTypes.DATE, allowNull: false }
       },
       {
         sequelize,
@@ -2665,19 +2691,19 @@ var init_RateLimitCounter = __esm({
 });
 
 // src/entities/RateLimitLease.ts
-var import_sequelize31, RateLimitLeaseEntity, RateLimitLease_default;
+var import_sequelize32, RateLimitLeaseEntity, RateLimitLease_default;
 var init_RateLimitLease = __esm({
   "src/entities/RateLimitLease.ts"() {
     "use strict";
-    import_sequelize31 = require("sequelize");
+    import_sequelize32 = require("sequelize");
     init_db();
-    RateLimitLeaseEntity = class extends import_sequelize31.Model {
+    RateLimitLeaseEntity = class extends import_sequelize32.Model {
     };
     RateLimitLeaseEntity.init(
       {
-        id: { type: import_sequelize31.DataTypes.UUID, defaultValue: import_sequelize31.DataTypes.UUIDV4, primaryKey: true },
-        keyHash: { type: import_sequelize31.DataTypes.STRING(64), allowNull: false },
-        expiresAt: { type: import_sequelize31.DataTypes.DATE, allowNull: false }
+        id: { type: import_sequelize32.DataTypes.UUID, defaultValue: import_sequelize32.DataTypes.UUIDV4, primaryKey: true },
+        keyHash: { type: import_sequelize32.DataTypes.STRING(64), allowNull: false },
+        expiresAt: { type: import_sequelize32.DataTypes.DATE, allowNull: false }
       },
       {
         sequelize,
@@ -2708,6 +2734,7 @@ __export(index_exports, {
   EmailTemplateEntity: () => EmailTemplate_default,
   EventEntity: () => Event_default,
   FileEntity: () => File_default,
+  HomeDashboardEntity: () => HomeDashboard_default,
   NotepadEntity: () => Notepad_default,
   NotificationEntity: () => Notification_default,
   OAuthAttemptEntity: () => OAuthAttempt_default,
@@ -2745,6 +2772,7 @@ var init_index = __esm({
     init_EmailTemplate();
     init_Event();
     init_File();
+    init_HomeDashboard();
     init_Notepad();
     init_Notification();
     init_Permission();

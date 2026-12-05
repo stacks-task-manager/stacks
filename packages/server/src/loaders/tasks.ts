@@ -10,6 +10,7 @@ import {
     sequelize,
     TagEntity,
     TaskEntity,
+    TimelogEntity,
     UserEntity,
 } from "@stacks/db";
 import {
@@ -39,6 +40,7 @@ import {
     findAll,
     findOne,
     mergePermissions,
+    sanitizeWhere,
     sanitizeWherePermissions,
     updateOne,
     withTransaction,
@@ -186,6 +188,200 @@ async function create(data: Partial<ITask>, positionInStack?: "top" | "bottom") 
         invalidateApiCacheForCurrentRequest();
         return task;
     });
+}
+
+export interface DuplicateTaskParams {
+    /** Destination stack; empty/omitted means the source task's own stack. */
+    stackId?: string;
+    /** Destination project; its stacks are verified against it. */
+    projectId: string;
+    /** Insert at the top of the stack's tasksOrder (default false: append). */
+    top?: boolean;
+    /** Keep the source task's cover image (default true). */
+    cover?: boolean;
+    /** Copy the source task's attachments (shared files, new rows). */
+    attachments?: boolean;
+    /** Copy the source task's timelogs. */
+    timelogs?: boolean;
+    /** Copy the source task's direct subtasks (shallow, non-recursive). */
+    subtasks?: boolean;
+    /** Extra partial data merged into the copied task (e.g. done/progress/dates). */
+    partialData?: Record<string, any>;
+}
+
+/** Fields that must never be copied/overridden by the caller. */
+const PRIVATE_TASK_FIELDS = new Set([
+    "id",
+    "tenant",
+    "created",
+    "updated",
+    "createdBy",
+    "updatedBy",
+    "deleted",
+    "deletedBy",
+    "parent",
+    "subtasksOrder",
+    "attachments",
+    "permissions",
+    "projectInfo",
+    "stack",
+    "project",
+]);
+
+/**
+ * Duplicate an existing task, creating a copy in the destination stack.
+ * Reuses the create path so tenant/ownership, stack membership and order,
+ * permissions and automations behave identically to a freshly created task.
+ * The copy is shallow: the source task is re-created in the destination stack; the
+ * `attachments`/`timelogs`/`subtasks` toggles copy that data to the new task. When
+ * `subtasks` is set, the direct subtasks of the source are copied (non-recursively)
+ * and re-parented under the new task. `partialData` is sanitized so callers cannot
+ * smuggle ownership/bookkeeping fields (or the source's parent link) into the copy.
+ * @param taskId Source task ID
+ * @param params Destination stack/project, copy toggles and partial-data overrides
+ * @returns The new task ID
+ */
+async function duplicate(taskId: string, params: DuplicateTaskParams): Promise<string> {
+    const source = await getOne(taskId);
+    await ProjectsLoader.getOne(params.projectId);
+
+    const destinationStackId = params.stackId ? params.stackId : source.stack;
+
+    // Strip volatile bookkeeping fields; copy everything else verbatim.
+    const {
+        id: _id,
+        created: _created,
+        updated: _updated,
+        createdBy: _createdBy,
+        updatedBy: _updatedBy,
+        tenant: _tenant,
+        deleted: _deleted,
+        deletedBy: _deletedBy,
+        attachments: _attachments,
+        permissions: _permissions,
+        projectInfo: _projectInfo,
+        subtasksOrder: _subtasksOrder,
+        parent: _parent,
+        ...copyData
+    } = source as any;
+
+    const data: Record<string, any> = {
+        ...copyData,
+        stack: destinationStackId,
+        project: params.projectId,
+        subtasksOrder: [],
+    };
+    if (params.cover === false) {
+        data.cover = null;
+    }
+
+    if (params.partialData) {
+        const sanitized: Record<string, any> = {};
+        for (const [key, value] of Object.entries(params.partialData)) {
+            if (PRIVATE_TASK_FIELDS.has(key)) continue;
+            sanitized[key] = value;
+        }
+        Object.assign(data, sanitized, { stack: destinationStackId, project: params.projectId });
+    }
+
+    const createdTask = await create(data, params.top ? "top" : "bottom");
+
+    if (params.attachments) {
+        await withTransaction(undefined, async transaction => {
+            const sourceAttachments = (
+                await AttachmentEntity.findAll({
+                    where: sanitizeWhere({ recordId: taskId }),
+                    transaction,
+                })
+            ).map(attachment => attachment.toJSON());
+            for (const attachment of sourceAttachments) {
+                await createOne({
+                    entity: AttachmentEntity,
+                    data: {
+                        fileId: attachment.fileId,
+                        recordId: createdTask.id,
+                        hasPreview: attachment.hasPreview,
+                        originalName: attachment.originalName,
+                        type: attachment.type,
+                    },
+                    transaction,
+                });
+            }
+        });
+    }
+
+    if (params.timelogs) {
+        await withTransaction(undefined, async transaction => {
+            const sourceTimelogs = (
+                await TimelogEntity.findAll({
+                    where: sanitizeWhere({ task: taskId }),
+                    transaction,
+                })
+            ).map(timelog => timelog.toJSON());
+            for (const timelog of sourceTimelogs) {
+                await createOne({
+                    entity: TimelogEntity,
+                    data: {
+                        description: timelog.description,
+                        date: timelog.date,
+                        duration: timelog.duration,
+                        billable: timelog.billable,
+                        billed: timelog.billed,
+                        person: timelog.person,
+                        project: params.projectId,
+                        task: createdTask.id,
+                        status: timelog.status,
+                        approvedBy: timelog.approvedBy,
+                        approvedOn: timelog.approvedOn,
+                        rejectReason: timelog.rejectReason,
+                    },
+                    transaction,
+                });
+            }
+        });
+    }
+
+    if (params.subtasks) {
+        const sourceSubtasks = await TaskEntity.findAll({
+            where: sanitizeWhere({ parent: taskId }),
+        });
+        const newSubtaskIds: string[] = [];
+        for (const subtask of sourceSubtasks) {
+            const {
+                id: _subId,
+                created: _subCreated,
+                updated: _subUpdated,
+                createdBy: _subCreatedBy,
+                updatedBy: _subUpdatedBy,
+                deleted: _subDeleted,
+                deletedBy: _subDeletedBy,
+                tenant: _subTenant,
+                parent: _subParent,
+                subtasksOrder: _subSubtasksOrder,
+                ...subtaskData
+            } = subtask.toJSON ? subtask.toJSON() : subtask;
+            const newSubtask = await create(
+                {
+                    ...subtaskData,
+                    parent: createdTask.id,
+                    project: params.projectId,
+                    stack: destinationStackId,
+                    subtasksOrder: [],
+                },
+                "bottom"
+            );
+            newSubtaskIds.push(newSubtask.id);
+        }
+        if (newSubtaskIds.length > 0) {
+            await updateOne({
+                entity: TaskEntity,
+                id: createdTask.id,
+                data: { subtasksOrder: newSubtaskIds },
+            });
+        }
+    }
+
+    return createdTask.id;
 }
 
 /**
@@ -1029,6 +1225,7 @@ const move = async (
 
 export const TasksLoader = {
     create,
+    duplicate,
     getAll,
     countAll,
     getOne,

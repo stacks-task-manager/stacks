@@ -12,6 +12,7 @@ import { cacheMiddleware } from "../utils/cache";
 import { Errors } from "../errors";
 import { asyncHandler } from "../utils/errorHandler";
 import {
+    DuplicateTaskSchema,
     MoveTaskSchema,
     NewTaskSchema,
     TasksFilteredSchema,
@@ -153,6 +154,29 @@ tasks.delete(
 
         await TasksLoader.removeById(id);
         return c.replySuccess();
+    })
+);
+
+/** POST `/:id/duplicate` — Creates a copy of a task in the destination stack. */
+tasks.post(
+    "/:id/duplicate",
+    validator(DuplicateTaskSchema),
+    asyncHandler(async (c: Context) => {
+        const { id } = c.req.param();
+        parseUuidParam(id);
+        const params = c.req.valid("json");
+
+        const newTaskId = await TasksLoader.duplicate(id, {
+            stackId: params.stackId,
+            projectId: params.projectId,
+            top: params.top,
+            cover: params.cover,
+            attachments: params.attachments,
+            timelogs: params.timelogs,
+            subtasks: params.subtasks,
+            partialData: params.partialData,
+        });
+        return c.replySuccess(newTaskId);
     })
 );
 
