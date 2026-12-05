@@ -140,7 +140,10 @@ export const TodoList: FunctionComponent = () => {
                     &nbsp;
                     {completeCount > 0 && (
                         <Tooltip content="Clear completed tasks" placement="top">
-                            <a onClick={HomeActions.clearCompletedTodos}>
+                            <a
+                                data-testid="home-todo-clear-completed"
+                                onClick={HomeActions.clearCompletedTodos}
+                            >
                                 <small>Clear</small>
                             </a>
                         </Tooltip>
@@ -248,6 +251,7 @@ export const TodoList: FunctionComponent = () => {
                     )}
 
                     <InputGroup
+                        data-testid="home-todo-input"
                         value={text}
                         placeholder={translate("Something needs doing")}
                         onChange={handleSetText}
@@ -302,6 +306,7 @@ const TodoItem: FunctionComponent<ITodosProps> = ({
 }) => {
     return (
         <div
+            data-testid={`home-todo-item-${item.id}`}
             className={classNames("todo-list__item", {
                 completed: item.completed,
                 dragging: isDragging,
@@ -312,6 +317,7 @@ const TodoItem: FunctionComponent<ITodosProps> = ({
             {...provided?.dragHandleProps}
         >
             <RoundButton
+                testId={`home-todo-toggle-${item.id}`}
                 dashed
                 icon="check"
                 tooltip={taskToggleDoneLabel(item.completed)}
@@ -336,6 +342,7 @@ const TodoItem: FunctionComponent<ITodosProps> = ({
             </Grid>
 
             <Button
+                data-testid={`home-todo-remove-${item.id}`}
                 size="small"
                 variant="minimal"
                 intent={Intent.DANGER}
