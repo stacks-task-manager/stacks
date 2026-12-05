@@ -1,4 +1,5 @@
 import { expect, Locator, Page } from "@playwright/test";
+import type { IHomeDashboardTodoItem } from "@stacks/types";
 import Base from "./base";
 import { metaOrControl } from "../utils";
 
@@ -6,6 +7,11 @@ const VIEW_TEST_ID = "home-view";
 const BOOKMARK_ROW_PREFIX = "home-bookmark-";
 const AVATAR_PREFIX = "home-avatar-";
 const EDITOR_TEST_ID = "tip-tap-editor";
+const TODO_INPUT = "home-todo-input";
+const TODO_ITEM_PREFIX = "home-todo-item-";
+const TODO_TOGGLE_PREFIX = "home-todo-toggle-";
+const TODO_REMOVE_PREFIX = "home-todo-remove-";
+const TODO_CLEAR_COMPLETED = "home-todo-clear-completed";
 const EMPTY_FAVORITE_PROJECTS = "home-empty-favorite-projects";
 const EMPTY_PINNED_BOOKMARKS = "home-empty-pinned-bookmarks";
 const EMPTY_FAVORITE_PEOPLE = "home-empty-favorite-people";
@@ -22,6 +28,10 @@ const EMPTY_FAVORITE_PEOPLE = "home-empty-favorite-people";
  *
  * The private-notes editor is a `TipTapWrapper` with no `testId`/`contentTestId`, so its inner
  * content carries `data-testid="tip-tap-editor"` (`TipTapEditor.tsx:243`), matching the notepad POM.
+ *
+ * Todos are server-persisted via `PUT /api/home` (the `/app/home` dashboard), so reads go through
+ * `GET /api/home` — the same envelope as `HomeActions.load()` — and the DOM only proves what is
+ * rendered. The todo widget adds its testids in `TodoList.tsx`.
  */
 class Home extends Base {
     constructor(page: Page) {
@@ -117,6 +127,68 @@ class Home extends Base {
     /** Asserts no pinned-bookmark row is rendered for a bookmark id. */
     public async expectBookmarkRowHidden(bookmarkId: string) {
         await expect.poll(async () => (await this.bookmarkRow(bookmarkId).count()) === 0).toBe(true);
+    }
+
+    /** The todo-add input (the testid lands on the inner `<input>` itself). */
+    public todoInput(): Locator {
+        return this.page.getByTestId(TODO_INPUT);
+    }
+
+    /** The rendered todo row for a todo id. */
+    public todoItem(todoId: string): Locator {
+        return this.page.getByTestId(`${TODO_ITEM_PREFIX}${todoId}`);
+    }
+
+    /** Clicks the toggle button of a todo. */
+    public async toggleTodo(todoId: string): Promise<void> {
+        await this.page.getByTestId(`${TODO_TOGGLE_PREFIX}${todoId}`).click();
+    }
+
+    /** Clicks the remove button of a todo (the button only shows on row hover). */
+    public async removeTodo(todoId: string): Promise<void> {
+        await this.todoItem(todoId).hover();
+        await this.page.getByTestId(`${TODO_REMOVE_PREFIX}${todoId}`).click();
+    }
+
+    /** Clicks "Clear" to remove all completed todos (visible only when at least one is done). */
+    public async clearCompletedTodos(): Promise<void> {
+        await this.page.getByTestId(TODO_CLEAR_COMPLETED).click();
+    }
+
+    /** Types a new todo into the add input and presses Enter. */
+    public async addTodo(text: string): Promise<void> {
+        await this.todoInput().fill(text);
+        await this.todoInput().press("Enter");
+    }
+
+    /** Todo ids currently rendered as rows, in DOM order. */
+    public async renderedTodoIds(): Promise<string[]> {
+        const testIds = await this.page
+            .getByTestId(new RegExp(`^${TODO_ITEM_PREFIX}`))
+            .evaluateAll(elements => elements.map(element => element.getAttribute("data-testid") ?? ""));
+        return testIds
+            .filter(testId => testId.startsWith(TODO_ITEM_PREFIX))
+            .map(testId => testId.slice(TODO_ITEM_PREFIX.length));
+    }
+
+    /** `GET /api/home` payload, throwing with the status on failure. */
+    private async homePayload(): Promise<any> {
+        const response = await this.page.request.get("/api/home");
+        if (!response.ok()) {
+            throw new Error(`Home lookup failed with HTTP ${response.status()}`);
+        }
+        const body = await response.json();
+        return body.data ?? {};
+    }
+
+    /** The server-stored todos from `GET /api/home`. */
+    public async todosViaApi(): Promise<IHomeDashboardTodoItem[]> {
+        return ((await this.homePayload()).todos ?? []) as IHomeDashboardTodoItem[];
+    }
+
+    /** The server-stored notes from `GET /api/home`. */
+    public async notesViaApi(): Promise<string> {
+        return ((await this.homePayload()).notes ?? "") as string;
     }
 
     /** Asserts a favorite-person avatar renders. */

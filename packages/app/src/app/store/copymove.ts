@@ -17,7 +17,6 @@ export interface ICopyMoveStore {
     cover: boolean;
     attachments: boolean;
     timelogs: boolean;
-    comments: boolean;
     subtasks: boolean;
     keepSettings: boolean;
 }
@@ -29,7 +28,6 @@ export const CopyMoveStore = entity<ICopyMoveStore>({
     cover: false,
     attachments: false,
     timelogs: false,
-    comments: false,
     subtasks: false,
     keepSettings: false,
 });

@@ -69,14 +69,6 @@ const setTimelogs = (timelogs: boolean) => {
     );
 };
 
-const setComments = (comments: boolean) => {
-    CopyMoveStore.set(
-        produce((state: ICopyMoveStore) => {
-            state.comments = comments;
-        })
-    );
-};
-
 const setSubtasks = (subtasks: boolean) => {
     CopyMoveStore.set(
         produce((state: ICopyMoveStore) => {
@@ -113,7 +105,6 @@ const hide = () => {
                 state.cover = false;
                 state.attachments = false;
                 state.timelogs = false;
-                state.comments = false;
                 state.subtasks = false;
             }
         })
@@ -128,7 +119,6 @@ export const CopyMoveActions = {
     setCover,
     setTimelogs,
     setAttachments,
-    setComments,
     setSubtasks,
     setKeepSettings,
     show,

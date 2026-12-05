@@ -11,14 +11,13 @@ export interface IHomeTodoItem {
     completed: boolean;
 }
 
-export interface IHomeStoreBase {
+export interface IHomeStore {
     todos: IHomeTodoItem[];
     todoSorting: string;
     notes: string;
-}
-
-export interface IHomeStore extends IHomeStoreBase {
     isLoading: boolean;
+    /** Timestamp of the last persisted revision the client holds. */
+    updated?: Date;
 }
 
 export const HomeStore = entity<IHomeStore>({

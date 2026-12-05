@@ -26,7 +26,6 @@ const COPY_FIELDS = {
     cover: CopyMoveActions.setCover,
     attachments: CopyMoveActions.setAttachments,
     timelogs: CopyMoveActions.setTimelogs,
-    comments: CopyMoveActions.setComments,
     subtasks: CopyMoveActions.setSubtasks,
 };
 
@@ -53,7 +52,6 @@ const CopyMove = () => {
         cover,
         attachments,
         timelogs,
-        comments,
         subtasks,
     } = CopyMoveStore.use();
 
@@ -276,14 +274,6 @@ const CopyMove = () => {
                                         checked={timelogs}
                                         onChange={handleChangeCheckbox("timelogs")}
                                         data-testid="copymove-timelogs"
-                                    />
-                                </Col>
-                                <Col>
-                                    <Checkbox
-                                        label={translate("Comments")}
-                                        checked={comments}
-                                        onChange={handleChangeCheckbox("comments")}
-                                        data-testid="copymove-comments"
                                     />
                                 </Col>
                             </Row>
