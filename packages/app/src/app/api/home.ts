@@ -1,21 +1,22 @@
 // Copyright (C) 2026 Cristian Barlutiu — Licensed under AGPL v3. See LICENSE.
 /**
- * Home dashboard todos stub API.
+ * Home dashboard API (server-persisted; round-trips through /api/home).
  */
-import { IHomeStoreBase, IHomeTodoItem } from "app/store/home";
+import { IHomeDashboard } from "@stacks/types";
 import request from "./request";
 
 export const HomeAPI = {
-    /** Loads home payload. */
-    async load(): Promise<IHomeStoreBase> {
+    /** Loads the saved dashboard (or the server's empty default payload). */
+    async load(): Promise<IHomeDashboard> {
         return request.get("/api/home");
     },
-    /** Adds a home todo item. */
-    async addTodo(todo: Partial<IHomeTodoItem>): Promise<IHomeTodoItem> {
-        return request.post("/api/home/todo", todo);
-    },
-    /** Deletes a todo by id. */
-    async removeTodo(todoId: string): Promise<boolean> {
-        return request.delete(`/api/home/todo/${todoId}`);
+    /** Upserts the current user's dashboard; returns the saved row. */
+    async save(payload: {
+        todos: { id: string; title: string; date?: string; completed: boolean }[];
+        todoSorting: string;
+        notes: string;
+        baseUpdated?: string;
+    }): Promise<IHomeDashboard> {
+        return request.put("/api/home", payload);
     },
 };

@@ -1,4 +1,5 @@
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { IHomeDashboardTodoItem } from "@stacks/types";
 import { test, expect } from "../../fixtures";
 import { bootstrapContext } from "../../fixtures/bootstrapContext";
 import Home from "../../pages/home";
@@ -21,10 +22,9 @@ import Auth from "../../pages/auth";
  * excludes it.
  *
  * Persistence is asserted where the server actually stores it (pinned bookmarks through
- * `POST /api/bookmarks`) and its absence is asserted where it does not: favorite projects
- * (`store/actions/projects.ts:306` writes browser localStorage), favorite people and companies
- * (`store/actions/people.ts`), and private notes (`packages/server/src/routes/home.ts:13` returns
- * `notes: ""` and `packages/app/src/app/api/index.ts` `saveNotes` is a no-op stub).
+ * `POST /api/bookmarks`, private notes and todos through `GET /api/home`) and its absence is
+ * asserted where it does not: favorite projects (`store/actions/projects.ts:306` writes browser
+ * localStorage), favorite people and companies (`store/actions/people.ts`).
  *
  * Reproduce: `yarn test:e2e:headed playwright/tests/home/home.spec.ts --retries=0 --project=chrome --no-deps`
  */
@@ -41,6 +41,8 @@ const FAVORITE_PERSON_EMAIL = `home-favs-${TOKEN}@example.com`;
 const FAVORITE_COMPANY_TITLE = `Home favorite company ${TOKEN}`;
 const NOTES_TEXT = `Home private notes ${TOKEN}`;
 const USER_EMAIL = `${TOKEN}@example.com`;
+// Server reads are the source of truth; allow the debounced saves to land.
+const SERVER_POLL_TIMEOUT = 15_000;
 
 test.describe("Home - Favorites, pinned bookmarks and private notes", () => {
     let browser: Browser;
@@ -115,6 +117,7 @@ test.describe("Home - Favorites, pinned bookmarks and private notes", () => {
         for (const companyId of companyIds) {
             await attempt(`delete company ${companyId}`, () => getDb().cleanupCompany(companyId));
         }
+        await attempt("delete scenario home dashboard", () => getDb().cleanupHomeDashboard(USER_EMAIL));
         if (userRoleTitle) {
             await attempt("delete scenario user", () => getDb().cleanupUser(USER_EMAIL));
             await attempt("delete scenario role", () => getDb().cleanupRole(userRoleTitle!));
@@ -229,16 +232,81 @@ test.describe("Home - Favorites, pinned bookmarks and private notes", () => {
         await expect(home.emptyState("favorite-people")).toBeVisible();
     });
 
-    test("Should keep typed private notes in the browser and drop them because the API does not persist them", async () => {
+    test("Should persist private notes across a reload", async () => {
         await home.open();
         await home.typeNotes(NOTES_TEXT);
-        await expect.poll(async () => (await home.notesText()).includes(NOTES_TEXT)).toBe(true);
-
-        const served = await page.request.get("/api/home");
-        expect(served.ok(), `home payload request failed (HTTP ${served.status()})`).toBeTruthy();
-        expect((await served.json()).data?.notes, "the API serves no private notes").toBe("");
+        // The debounced save lands after 500 ms; the server read is the source of truth.
+        await expect
+            .poll(async () => (await home.notesViaApi()).includes(NOTES_TEXT), {
+                timeout: SERVER_POLL_TIMEOUT,
+            })
+            .toBe(true);
 
         await home.reload();
-        await expect.poll(async () => await home.notesText()).toBe("");
+        await expect(home.view()).toBeVisible();
+        await expect
+            .poll(async () => (await home.notesViaApi()).includes(NOTES_TEXT), {
+                timeout: SERVER_POLL_TIMEOUT,
+            })
+            .toBe(true);
+        await expect.poll(async () => (await home.notesText()).includes(NOTES_TEXT)).toBe(true);
+    });
+
+    test("Should add, toggle, clear and remove todos and keep them across a reload", async () => {
+        const TODO_TEXT = `Home todo ${TOKEN}`;
+        const REMOVED_TEXT = `Home todo remove ${TOKEN}`;
+        const SURVIVAL_TEXT = `Home todo survive ${TOKEN}`;
+
+        const todoByTitle = async (title: string) =>
+            (await home.todosViaApi()).find(todo => todo.title === title);
+
+        const waitForTodo = async (title: string): Promise<IHomeDashboardTodoItem> => {
+            await expect
+                .poll(async () => (await todoByTitle(title)) !== undefined, {
+                    timeout: SERVER_POLL_TIMEOUT,
+                })
+                .toBe(true);
+            return (await todoByTitle(title))!;
+        };
+
+        const waitForRemoval = async (title: string) =>
+            expect
+                .poll(async () => (await todoByTitle(title)) === undefined, {
+                    timeout: SERVER_POLL_TIMEOUT,
+                })
+                .toBe(true);
+
+        await home.open();
+        await home.addTodo(TODO_TEXT);
+        const todo = await waitForTodo(TODO_TEXT);
+        expect(await home.renderedTodoIds(), "the todo should render as a row").toContain(todo.id);
+
+        // Toggle completes the todo, then "Clear" removes the completed row.
+        await home.toggleTodo(todo.id);
+        await expect
+            .poll(async () => (await todoByTitle(TODO_TEXT))?.completed === true, {
+                timeout: SERVER_POLL_TIMEOUT,
+            })
+            .toBe(true);
+        await home.clearCompletedTodos();
+        await waitForRemoval(TODO_TEXT);
+
+        // Removal of a still-open todo.
+        await home.addTodo(REMOVED_TEXT);
+        const removed = await waitForTodo(REMOVED_TEXT);
+        await home.removeTodo(removed.id);
+        await waitForRemoval(REMOVED_TEXT);
+
+        // Reload-safe persistence: the surviving todo comes back from the server.
+        await home.addTodo(SURVIVAL_TEXT);
+        const surviving = await waitForTodo(SURVIVAL_TEXT);
+        await home.reload();
+        await expect(home.view()).toBeVisible();
+        await expect
+            .poll(async () => (await todoByTitle(SURVIVAL_TEXT)) !== undefined, {
+                timeout: SERVER_POLL_TIMEOUT,
+            })
+            .toBe(true);
+        expect(await home.renderedTodoIds()).toContain(surviving.id);
     });
 });

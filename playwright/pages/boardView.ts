@@ -112,6 +112,22 @@ class BoardView extends Base {
         return id;
     }
 
+    /** Finds the card element by its task id (the outer wrapper always renders,
+     *  unlike the card content which lazy-renders per viewport intersection). */
+    public getCardById(taskId: string): Locator {
+        return this.board.locator(`[data-testid="task-card"][data-id="${taskId}"]`);
+    }
+
+    /** Opens the task-details drawer for the card of the given task id. */
+    public async openCardById(taskId: string): Promise<void> {
+        const card = this.getCardById(taskId);
+        await expect(card).toBeVisible();
+        const clickTarget = card.getByTestId("task-card-click-target");
+        await clickTarget.scrollIntoViewIfNeeded();
+        await clickTarget.click();
+        await expect(this.page.getByTestId("task-details")).toBeVisible();
+    }
+
     public async openCard(cardName: string): Promise<void> {
         const card = await this.getCardByName(cardName);
         const clickTarget = card.getByTestId("task-card-click-target");
