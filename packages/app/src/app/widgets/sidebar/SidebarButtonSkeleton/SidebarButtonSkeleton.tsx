@@ -2,7 +2,7 @@
 import { Classes } from "@blueprintjs/core";
 import classNames from "classnames";
 
-export const SidebarButtonSkelton = () => {
+export const SidebarButtonSkeleton = () => {
     return (
         <div className="sidebar-button-wrapper">
             <div className="sidebar-button">
