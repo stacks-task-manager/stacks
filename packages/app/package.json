@@ -32,7 +32,7 @@
         "@fullcalendar/daygrid": "^6.1.20",
         "@fullcalendar/interaction": "^6.1.21",
         "@fullcalendar/react": "^6.1.20",
-        "@fullcalendar/rrule": "^6.1.20",
+        "@fullcalendar/rrule": "^7.1.5",
         "@fullcalendar/timegrid": "^6.1.20",
         "@hello-pangea/dnd": "^18.0.0",
         "@stacks/translations": "workspace:*",

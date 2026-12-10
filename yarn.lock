@@ -3616,6 +3616,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@full-ui/headless-calendar@npm:7.1.5":
+  version: 7.1.5
+  resolution: "@full-ui/headless-calendar@npm:7.1.5"
+  peerDependencies:
+    temporal-polyfill: ^1.0.7
+  checksum: 59327741b9bfbcb822c1aec82a92582f01574b6ddb3c411f1a91a72890f381a8adf1ba26f8b466c6f3db9f154bd3f1bf85eb775b9b70953af0c36ba6dae3bad9
+  languageName: node
+  linkType: hard
+
+"@fullcalendar/core@npm:7.1.5":
+  version: 7.1.5
+  resolution: "@fullcalendar/core@npm:7.1.5"
+  peerDependencies:
+    "@full-ui/headless-calendar": 7.1.5
+    temporal-polyfill: ^1.0.7
+  checksum: d7919cdf1cb56b21534a37cc211e6ccf356c1be4ee8e8c30879acef532be208d6a5e06a072fd54d50cebd4b2a32e043780e29d0e44794c6234ca664bbb79a10a
+  languageName: node
+  linkType: hard
+
 "@fullcalendar/core@npm:^6.1.20":
   version: 6.1.20
   resolution: "@fullcalendar/core@npm:6.1.20"
@@ -3654,13 +3673,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fullcalendar/rrule@npm:^6.1.20":
-  version: 6.1.21
-  resolution: "@fullcalendar/rrule@npm:6.1.21"
+"@fullcalendar/rrule@npm:^7.1.5":
+  version: 7.1.5
+  resolution: "@fullcalendar/rrule@npm:7.1.5"
+  dependencies:
+    "@full-ui/headless-calendar": 7.1.5
+    "@fullcalendar/core": 7.1.5
   peerDependencies:
-    "@fullcalendar/core": ~6.1.21
     rrule: ^2.6.0
-  checksum: ee6af8ed2d0594975b6b3a498ab718b2064c806d44483e166e649458e5fb016eccb2bd5e87a8d8a745679058b4a20ad630beef815330e49159519bac8bb8793f
+    temporal-polyfill: ^1.0.7
+  checksum: 8683fa4885fdf129e0ab9f8c67bb10d1760dcbd67700ab6fca87d6ede531512fdcaabddf9928512807286d49ac0e9e3dd336931a0c54cc4b70ffc25d5d1146ac
   languageName: node
   linkType: hard
 
@@ -6397,7 +6419,7 @@ __metadata:
     "@fullcalendar/daygrid": ^6.1.20
     "@fullcalendar/interaction": ^6.1.21
     "@fullcalendar/react": ^6.1.20
-    "@fullcalendar/rrule": ^6.1.20
+    "@fullcalendar/rrule": ^7.1.5
     "@fullcalendar/timegrid": ^6.1.20
     "@hello-pangea/dnd": ^18.0.0
     "@pmmmwh/react-refresh-webpack-plugin": ^0.6.3
