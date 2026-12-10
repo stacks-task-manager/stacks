@@ -32,7 +32,7 @@ import {
     PeopleButton,
     ReportsButton,
     SidebarButton,
-    SidebarButtonSkelton,
+    SidebarButtonSkeleton,
     SidebarDivider,
     WorkbooksButton,
 } from "app/widgets";
@@ -67,11 +67,11 @@ const SidebarBody = () => {
     if (isLoading) {
         return (
             <Body noPadding flexed>
-                <SidebarButtonSkelton />
-                <SidebarButtonSkelton />
-                <SidebarButtonSkelton />
-                <SidebarButtonSkelton />
-                <SidebarButtonSkelton />
+                <SidebarButtonSkeleton />
+                <SidebarButtonSkeleton />
+                <SidebarButtonSkeleton />
+                <SidebarButtonSkeleton />
+                <SidebarButtonSkeleton />
             </Body>
         );
     }
