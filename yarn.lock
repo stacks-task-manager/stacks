@@ -6412,7 +6412,7 @@ __metadata:
     "@tiptap/extension-code-block": 3.32.0
     "@tiptap/extension-code-block-lowlight": 3.32.0
     "@tiptap/extension-color": 3.32.0
-    "@tiptap/extension-document": 3.32.0
+    "@tiptap/extension-document": 3.35.2
     "@tiptap/extension-emoji": 3.32.0
     "@tiptap/extension-font-family": 3.32.0
     "@tiptap/extension-heading": 3.34.0
@@ -7301,6 +7301,15 @@ __metadata:
   peerDependencies:
     "@tiptap/core": 3.32.0
   checksum: 770f6c207a96286cfca5ea27b4ac6afaae0399e4854dce2794230f2a324eb05f4e6573655dcad043a6103d666c80a023b497a102bfa24cc912602b027eded9cc
+  languageName: node
+  linkType: hard
+
+"@tiptap/extension-document@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/extension-document@npm:3.35.2"
+  peerDependencies:
+    "@tiptap/core": 3.35.2
+  checksum: 7a2dd791cdb0b89f2f5644c06f7f31a8355628a5d788b7fababa36ff582975d210d047971ddd3b76377a2daa24553f87d05056cbc46deeba0da4ba03e8c15ba0
   languageName: node
   linkType: hard
 
