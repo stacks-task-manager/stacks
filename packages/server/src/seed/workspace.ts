@@ -13,6 +13,7 @@ import {
     TenantEntity,
     UserEntity,
 } from "@stacks/db";
+import { Transaction } from "sequelize";
 import * as bcrypt from "bcryptjs";
 import { existsSync, readdirSync, readFileSync, renameSync } from "fs";
 import { join } from "path";
@@ -51,9 +52,11 @@ const logSequelizeError = (label: string, err: any) => {
 
 /** Reads JSON bundles under {@link WORKSPACE_PATH} and upserts into the DB. */
 export const workspaceSeed = async () => {
+    // Tracks the import transaction so the catch below can always release it:
+    // every guard return happens before it exists, and commit clears it.
+    let transaction: Transaction | undefined;
     try {
         console.log("🗄️ Starting workspace import seeding...");
-        const transaction = await sequelize.transaction();
         const license = getLicense();
         const tenantLicense = license.tenants[0];
         if (!tenantLicense) {
@@ -239,6 +242,10 @@ export const workspaceSeed = async () => {
             console.error("⚠️ Skipping workspace import: Error parsing companies data", e);
             return;
         }
+
+        // All guards have passed — every early return above happens before this
+        // point, so no return path can leak an open transaction.
+        transaction = await sequelize.transaction();
 
         const defaultParent = "00000000-0000-0000-0000-000000000000";
 
@@ -473,6 +480,7 @@ export const workspaceSeed = async () => {
             await TaskEntity.bulkCreate(Object.values(projectTasks), bulkOptions);
 
             await transaction.commit();
+            transaction = undefined;
 
             // Rename the workspace folder by appending "-imported_<timestamp>"
             const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -480,11 +488,13 @@ export const workspaceSeed = async () => {
             renameSync(WORKSPACE_PATH, newWorkspaceName);
             console.log("✅ Workspace import finished");
         } catch (error) {
-            await transaction.rollback();
             logSequelizeError("Seeding failed", error);
             throw error;
         }
     } catch (error) {
+        if (transaction) {
+            await transaction.rollback();
+        }
         console.error("❌ Error seeding workspace:", error);
     }
 };
