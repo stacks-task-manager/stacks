@@ -219,6 +219,10 @@ test.describe("Workbooks - list, filters and overview", () => {
         await workbooks.expectRenderedWorkbooks([hitId]);
         await workbooks.expectWorkbookAbsent(missId);
 
+        // A query nothing matches renders the list's blank slate instead of cards.
+        await workbooks.setQuery(`no match ${RUN_TAG}`);
+        await workbooks.expectBlankSlate();
+
         await workbooks.clearQuery();
         await workbooks.expectRenderedWorkbooks([hitId, missId]);
 
@@ -246,16 +250,47 @@ test.describe("Workbooks - list, filters and overview", () => {
         });
         workbookIds.push(workbookId);
 
+        // Date the idle task so the summary's today and overdue counts have something to count:
+        // a start date on the page's today and a due date far in the past (timezone-proof).
+        await tasksTable.setTaskStartDateViaApi(openTaskId, await tasksTable.dayWindowValue(0));
+        await tasksTable.setTaskDueDateAndProgressViaApi(openTaskId, "2020-01-01T00:00:00.000Z", 0);
+
         await workbooks.openWorkbook(workbookId);
         await workbooks.selectView("overview");
 
-        await workbooks.expectSummary({ idle: 1, inProgress: 1, completed: 1 });
+        await workbooks.expectSummary({ idle: 1, inProgress: 1, completed: 1, today: 1, overdue: 1 });
         await workbooks.expectRecentTask(completedTaskId);
 
         await workbooks.reloadWorkbook();
         await workbooks.selectView("overview");
-        await workbooks.expectSummary({ idle: 1, inProgress: 1, completed: 1 });
+        await workbooks.expectSummary({ idle: 1, inProgress: 1, completed: 1, today: 1, overdue: 1 });
         await workbooks.expectRecentTask(completedTaskId);
+    });
+
+    test("marks a private workbook on its list card", async () => {
+        const workbookId = await workbooks.createViaApi({
+            title: `Workbook private ${RUN_TAG}`,
+            filters: { projects: [projectId], state: "all" },
+        });
+        workbookIds.push(workbookId);
+
+        // A new workbook is public: the first toggle makes it private, the second undoes it.
+        await workbooks.openWorkbook(workbookId);
+        await workbooks.waitForTasks(workbookId);
+        await workbooks.openPermissionsDialog();
+        await workbooks.togglePublicAndSave();
+
+        await workbooks.open();
+        await workbooks.expectWorkbookPresent(workbookId);
+        await workbooks.expectLockIcon(workbookId);
+
+        await workbooks.openWorkbookFromList(workbookId);
+        await workbooks.openPermissionsDialog();
+        await workbooks.togglePublicAndSave();
+
+        await workbooks.open();
+        await workbooks.expectWorkbookPresent(workbookId);
+        await workbooks.expectNoLockIcon(workbookId);
     });
 
     test("edits a workbook title and filter and persists both", async () => {

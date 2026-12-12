@@ -72,7 +72,7 @@ export const TasksSummary: FunctionComponent<ITasksSummaryProps> = ({
                 </div>
                 <div>
                     <div className="project-overview-count">
-                        <span className="text-warning">
+                        <span className="text-warning" data-testid="project-overview-tasks-today">
                             <CountUp end={today} duration={showAnimations ? 2 : 0} />
                         </span>{" "}
                         <Tooltip content={`Based on the total tasks count (${total})`} placement="top">
@@ -85,7 +85,7 @@ export const TasksSummary: FunctionComponent<ITasksSummaryProps> = ({
                 </div>
                 <div>
                     <div className="project-overview-count">
-                        <span className="text-danger">
+                        <span className="text-danger" data-testid="project-overview-tasks-overdue">
                             <CountUp end={overdue} duration={showAnimations ? 2 : 0} />
                         </span>{" "}
                         <Tooltip content={`Based on the total tasks count (${total})`} placement="top">

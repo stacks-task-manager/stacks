@@ -76,16 +76,32 @@ class AiChat extends Base {
     }
 
     /**
+     * The tenant-scoped localStorage key the app uses for a storage key. Mirrors the helper in
+     * `pages/myTasks.ts`: the storage tenant is the authenticated bootstrap `session.tenantId`,
+     * which cannot be read from `document.cookie` because the hint cookies are httpOnly.
+     */
+    private async scopedStorageKey(key: string): Promise<string> {
+        return await this.page.evaluate(async key => {
+            const response = await fetch("/api/boot");
+            if (!response.ok) throw new Error(`Boot data lookup failed with HTTP ${response.status}`);
+            const { data } = await response.json();
+            const tenantId = data?.session?.tenantId;
+            if (!tenantId) throw new Error("Boot data did not include the storage tenant");
+            return `${tenantId}/${key}`;
+        }, key);
+    }
+
+    /**
      * Seed a persisted choice-widget conversation into localStorage (the same key the chat store
      * reads on boot), then reload so the widgets render without needing a live AI round-trip.
      */
     async seed(messages: SeedChatMessage[]) {
+        const storageKey = await this.scopedStorageKey("ai-chat-messages");
         await this.page.evaluate(
-            payload => {
-                const tenant = document.cookie.match(/(?:^|; )tenant=([^;]*)/)?.[1] ?? "";
-                window.localStorage.setItem(`${tenant}/ai-chat-messages`, JSON.stringify(payload));
+            ({ storageKey, payload }) => {
+                window.localStorage.setItem(storageKey, JSON.stringify(payload));
             },
-            { messages }
+            { storageKey, payload: { messages } }
         );
         await this.page.reload();
         await this.open();

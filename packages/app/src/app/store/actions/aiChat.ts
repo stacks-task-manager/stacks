@@ -35,6 +35,11 @@ export const AiChatActions = {
         );
     },
 
+    /** Reload persisted messages after authenticated bootstrap selects the tenant namespace. */
+    loadSaved() {
+        AiChatStore.init();
+    },
+
     togglePanel() {
         AiChatStore.set(
             produce((s: IAiChatStore) => {

@@ -384,7 +384,12 @@ module.exports = (env, argv) => {
                   host: process.env.HOST || "127.0.0.1",
                   allowedHosts: ["localhost"],
                   client: {
-                      overlay: { errors: true, warnings: false },
+                      // runtimeErrors: false — the overlay also catches benign async
+                      // notifications such as "ResizeObserver loop completed with
+                      // undelivered notifications" and blocks the whole UI with a
+                      // full-viewport iframe (which also breaks Playwright clicks).
+                      // Build errors still surface through the overlay.
+                      overlay: { errors: true, warnings: false, runtimeErrors: false },
                       webSocketURL: { hostname: "localhost" },
                   },
               }

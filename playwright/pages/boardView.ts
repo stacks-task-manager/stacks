@@ -189,6 +189,15 @@ class BoardView extends Base {
         }
     }
 
+    /**
+     * The quick-add popup closes with an exit transition; wait until it unmounts so
+     * subsequent interactions (notably raw-mouse drags, which bypass actionability
+     * checks) do not hit the still-mounted overlay.
+     */
+    private async waitForQuickAddPopupClosed(): Promise<void> {
+        await this.page.getByTestId("new-task-title-input").waitFor({ state: "hidden" });
+    }
+
     public async addTaskToColumn(columnName: string, taskTitle: string): Promise<void> {
         const column = await this.getColumnByName(columnName);
         await column.getByTestId("column-add-task-button").click();
@@ -202,6 +211,7 @@ class BoardView extends Base {
             response.ok(),
             `Task create returned ${response.status()}: ${await response.text()}`
         ).toBeTruthy();
+        await this.waitForQuickAddPopupClosed();
     }
 
     public async addTaskToStack(stackId: string, taskTitle: string): Promise<void> {
@@ -217,6 +227,7 @@ class BoardView extends Base {
             response.ok(),
             `Task create returned ${response.status()}: ${await response.text()}`
         ).toBeTruthy();
+        await this.waitForQuickAddPopupClosed();
     }
 
     public async deleteTasksFromColumn(
@@ -268,6 +279,7 @@ class BoardView extends Base {
         await this.page.getByTestId("new-task-title-input").fill(taskTitle);
         await this.page.keyboard.press("Enter");
         await expect(tasks).toHaveCount(previousCount + 1);
+        await this.waitForQuickAddPopupClosed();
     }
 
     public async expectKeyboardShortcuts() {
@@ -390,6 +402,122 @@ class BoardView extends Base {
             .toBe(targetIndex);
     }
 
+    /** Returns the card with the given title inside the named column. */
+    public getCardInColumn(columnName: string, cardName: string): Locator {
+        return this.getColumnByName(columnName)
+            .getByTestId("task-card")
+            .filter({ has: this.page.getByTestId("task-card-title").filter({ hasText: cardName }) });
+    }
+
+    /** Returns the task counter shown in the column header (completed + incomplete). */
+    public getTaskCounter(columnName: string): Locator {
+        return this.getColumnByName(columnName).getByTestId("columns-task-counter");
+    }
+
+    /**
+     * Returns the rendered card titles of the column, in display order. Card content
+     * renders lazily per viewport intersection, so the first card is awaited before
+     * reading; keep the column short enough that every card stays on screen.
+     */
+    public async getTaskTitlesInColumn(columnName: string): Promise<string[]> {
+        const column = this.getColumnByName(columnName);
+        await expect(column.getByTestId("task-card-title").first()).toBeVisible({ timeout: 10000 });
+        return column.getByTestId("task-card-title").allInnerTexts();
+    }
+
+    /**
+     * Opens the column header menu and picks an "Order tasks" entry (for example
+     * "priority-asc" or "title-desc"), then waits for the persisted stack update.
+     * The submenu opens in a portaled flyout, so its items are addressed page-scoped.
+     */
+    public async orderColumnTasks(columnName: string, order: string): Promise<void> {
+        const column = this.getColumnByName(columnName);
+        await column.getByTestId("column-header-wrapper").hover();
+        await column.getByTestId("column-header-menu-button").click();
+        await expect(this.columnContextMenu).toBeVisible();
+
+        await this.page.getByTestId("column-order-tasks").hover();
+        const orderItem = this.page.getByTestId(`column-order-${order}`);
+        await expect(orderItem).toBeVisible();
+
+        const responsePromise = this.page.waitForResponse(
+            response => response.request().method() === "PATCH" && response.url().includes("/api/stacks/")
+        );
+        await orderItem.click();
+        const response = await responsePromise;
+        expect(response.ok(), `Ordering column ${columnName} returned ${response.status()}`).toBeTruthy();
+
+        // Selecting a leaf item dismisses the menu; press Escape defensively if it lingers.
+        if (await this.columnContextMenu.isVisible()) {
+            await this.page.keyboard.press("Escape");
+            await expect(this.columnContextMenu).toBeHidden();
+        }
+    }
+
+    /**
+     * Drags a card within its column so that it lands directly before (or after) the
+     * card with the given title. The drop point is derived from the target card's
+     * midpoint, so the target must keep a stable position while the drag is active.
+     */
+    public async dragTaskWithinColumn(
+        taskName: string,
+        columnName: string,
+        targetTaskName: string,
+        position: "before" | "after"
+    ): Promise<void> {
+        const task = this.getCardInColumn(columnName, taskName);
+        const target = this.getCardInColumn(columnName, targetTaskName);
+        await expect(task).toBeVisible();
+        await expect(target).toBeVisible();
+        await task.scrollIntoViewIfNeeded();
+        await target.scrollIntoViewIfNeeded();
+
+        const taskBox = await task.boundingBox();
+        const targetBox = await target.boundingBox();
+        const wrapper = this.getColumnByName(columnName).getByTestId("column-tasks-wrapper");
+        const wrapperBox = await wrapper.boundingBox();
+        if (!taskBox || !targetBox || !wrapperBox) {
+            throw new Error(`Cannot drag "${taskName}" in "${columnName}": card or column is not visible`);
+        }
+
+        // Grab the draggable wrapper at the card's top-left corner, away from inner
+        // elements that might capture events or are not drag handles.
+        const startX = taskBox.x + 5;
+        const startY = taskBox.y + 5;
+        const endX = wrapperBox.x + wrapperBox.width / 2;
+        const fraction = position === "before" ? 0.25 : 0.75;
+        const endY = targetBox.y + targetBox.height * fraction;
+
+        const responsePromise = this.page.waitForResponse(
+            response => response.request().method() === "POST" && response.url().includes("/api/tasks/move")
+        );
+        await this.page.mouse.move(startX, startY);
+        await this.page.mouse.down();
+        // Exceed the drag activation distance before travelling to the target.
+        await this.page.mouse.move(startX, startY + 10, { steps: 5 });
+        await this.page.mouse.move(endX, endY, { steps: 30 });
+        await this.page.mouse.up();
+
+        const response = await responsePromise;
+        expect(response.ok(), `Moving task "${taskName}" returned ${response.status()}`).toBeTruthy();
+        await this.waitForDroppedCardToSettle(taskName, columnName);
+    }
+
+    /**
+     * After a drag-and-drop commit the dropped card's lazy-load wrapper can briefly
+     * render a skeleton (a stale intersection-observer callback fires while the
+     * drag source is hidden) before the card content re-renders. Wait until the
+     * dragged card's title is rendered again so callers observe a settled board.
+     */
+    private async waitForDroppedCardToSettle(taskName: string, columnName: string): Promise<void> {
+        const card = this.getColumnByName(columnName).getByTestId("task-card").filter({ hasText: taskName });
+        await expect
+            .poll(() => card.getByTestId("task-card-title").count(), {
+                message: `Card "${taskName}" should finish rendering in "${columnName}" after a drag`,
+            })
+            .toBeGreaterThan(0);
+    }
+
     public async moveTaskInColumn(taskName: string, columnName: string, amount: number): Promise<void> {
         const task = this.board.getByTestId("task-card").filter({ hasText: taskName }).first();
         const column = await this.getColumnByName(columnName);
@@ -409,57 +537,43 @@ class BoardView extends Base {
 
     public async moveTaskToColumn(taskName: string, columnName: string): Promise<void> {
         const task = this.board.getByTestId("task-card").filter({ hasText: taskName }).first();
-        const column = this.getColumnByName(columnName);
-        const targetColumn = column.getByTestId("column-tasks-wrapper");
+        const targetColumn = this.getColumnByName(columnName).getByTestId("column-tasks-wrapper");
 
-        // Ensure elements are ready
+        await expect(task).toBeVisible();
         await task.scrollIntoViewIfNeeded();
         await targetColumn.scrollIntoViewIfNeeded();
 
         const taskBox = await task.boundingBox();
-        const columnBox = await targetColumn.boundingBox();
-
-        if (taskBox && columnBox) {
-            // Target the top-left of the task card to ensure we grab the draggable wrapper
-            // and avoid inner elements that might capture events or not be draggable handles
-            const startX = taskBox.x + 5;
-            const startY = taskBox.y + 5;
-
-            // Target the top of the column (safe zone for empty columns)
-            const endX = columnBox.x + columnBox.width / 2;
-            const endY = columnBox.y + 50;
-
-            // Move to start
-            await this.page.mouse.move(startX, startY);
-
-            // Wait to ensure hover
-            await this.page.waitForTimeout(200);
-
-            await this.page.mouse.down();
-
-            // Wait to ensure click is registered and drag starts
-            await this.page.waitForTimeout(500);
-
-            // Trigger drag start
-            await this.page.mouse.move(startX, startY + 10, { steps: 5 });
-            await this.page.waitForTimeout(500);
-
-            // Move to target
-            await this.page.mouse.move(endX, endY, { steps: 50 });
-
-            // Wait over target to ensure drop zone is recognized
-            await this.page.waitForTimeout(1000);
-
-            // Small shake at the target
-            await this.page.mouse.move(endX + 5, endY + 5, { steps: 5 });
-            await this.page.mouse.move(endX, endY, { steps: 5 });
-            await this.page.waitForTimeout(500);
-
-            await this.page.mouse.up();
-
-            // Wait for animation/state update
-            await this.page.waitForTimeout(1000);
+        const targetBox = await targetColumn.boundingBox();
+        if (!taskBox || !targetBox) {
+            throw new Error(
+                `Cannot move task "${taskName}" to column "${columnName}": card or column is not visible`
+            );
         }
+
+        // Target the top-left of the task card to ensure we grab the draggable wrapper
+        // and avoid inner elements that might capture events or not be draggable handles.
+        const startX = taskBox.x + 5;
+        const startY = taskBox.y + 5;
+
+        // Target the top of the column (safe zone for empty columns), capped so short
+        // columns still receive the drop inside their bounds.
+        const endX = targetBox.x + targetBox.width / 2;
+        const endY = targetBox.y + Math.min(30, targetBox.height / 2);
+
+        const responsePromise = this.page.waitForResponse(
+            response => response.request().method() === "POST" && response.url().includes("/api/tasks/move")
+        );
+        await this.page.mouse.move(startX, startY);
+        await this.page.mouse.down();
+        // Exceed the drag activation distance before travelling to the target.
+        await this.page.mouse.move(startX, startY + 10, { steps: 5 });
+        await this.page.mouse.move(endX, endY, { steps: 30 });
+        await this.page.mouse.up();
+
+        const response = await responsePromise;
+        expect(response.ok(), `Moving task "${taskName}" returned ${response.status()}`).toBeTruthy();
+        await this.waitForDroppedCardToSettle(taskName, columnName);
     }
 }
 

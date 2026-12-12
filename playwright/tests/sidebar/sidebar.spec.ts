@@ -76,7 +76,13 @@ test.describe("Sidebar", () => {
 
         const menuItems = sidebar.moreMenu.getByRole("menuitem");
         const menuItemLabels = await menuItems.allTextContents();
-        await expect(menuItemLabels).toEqual(["Calendar", "My tasks", "Reports", "Manage pinned items..."]);
+        await expect(menuItemLabels).toEqual([
+            "Calendar",
+            "My tasks",
+            "Reports",
+            "Workbooks",
+            "Manage pinned items...",
+        ]);
     });
 
     /*

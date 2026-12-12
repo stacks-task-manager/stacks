@@ -6,6 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { fireEvent, render } from "@testing-library/react";
 import { AiChatStore } from "app/store/aiChat";
 import { AiChatActions } from "app/store/actions/aiChat";
+import { setStorageTenant } from "app/utils/storage";
 import { AiChat, MessageBubble } from "app/widgets/aiChat/AiChat";
 import type { AiChatWidget } from "@stacks/types";
 jest.mock("app/components/common", () => ({ Icon: () => null }));
@@ -40,6 +41,20 @@ it("persists textless results and conversation identity, and clears them togethe
     AiChatActions.clearConversation();
     expect(AiChatStore.get().conversationId).not.toBe(conversation);
     expect(AiChatStore.get().messages).toEqual([]);
+});
+it("restores persisted messages only under the tenant namespace that wrote them", () => {
+    setStorageTenant("tenant-a");
+    const id = AiChatActions.appendUserMessage("List projects");
+    AiChatActions.finalizeAssistantTurn(id, "done", []);
+    // Stores are evaluated before boot selects the tenant namespace, so a fresh load sees nothing.
+    setStorageTenant("uninitialized");
+    AiChatStore.init();
+    expect(AiChatStore.get().messages).toEqual([]);
+    // Boot selects the tenant and reloads the persisted conversation.
+    setStorageTenant("tenant-a");
+    AiChatActions.loadSaved();
+    expect(AiChatStore.get().messages).toHaveLength(2);
+    setStorageTenant("uninitialized");
 });
 it("renders results without an empty markdown bubble", () => {
     const view = render(

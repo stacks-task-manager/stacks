@@ -92,6 +92,25 @@ class TaskDetails extends Base {
         await textarea.blur();
     }
 
+    /**
+     * Sets the task title and waits for the rename to be logged as an activity.
+     *
+     * Task-change activities are logged fire-and-forget: the app does not await the
+     * `POST /api/activities` request that the title save triggers. Reloading immediately after
+     * setTitle can abort that in-flight request, so the activity row is never persisted and a
+     * fresh feed legitimately lacks the entry. Waiting for the response guarantees the row is
+     * committed before the caller reloads.
+     */
+    public async renameAndWaitForActivityLog(title: string): Promise<void> {
+        const activityLogged = this.page.waitForResponse(
+            response => response.request().method() === "POST" && response.url().includes("/api/activities"),
+            { timeout: 15000 }
+        );
+        await this.setTitle(title);
+        const response = await activityLogged;
+        expect(response.ok(), `Rename activity returned ${response.status()}`).toBeTruthy();
+    }
+
     public async getTitle(): Promise<string> {
         return await this.title.locator("textarea").inputValue();
     }
@@ -163,6 +182,11 @@ class TaskDetails extends Base {
     }
 
     public async close(): Promise<void> {
+        // Idempotent: teardown paths (finally blocks) may call close() after the drawer was
+        // already closed by the test body or an earlier cleanup step.
+        if (!(await this.drawer.isVisible())) {
+            return;
+        }
         await this.closeButton.click();
         await this.drawer.waitFor({ state: "hidden" });
     }
@@ -347,7 +371,14 @@ class TaskDetails extends Base {
             response =>
                 response.request().method() === "PATCH" && response.url().includes(`/api/tasks/${taskId}`)
         );
-        await this.task.getByTestId("task-details-status-trigger-matrix-clear").click();
+        // The status chip is a Blueprint Tag; its remove button is rendered internally by
+        // Blueprint (aria-label "Remove tag") and carries no data-testid of its own, so scope
+        // the same role-based selector used by clearPriority/clearDueDate/clearStartDate to the
+        // chip itself to avoid matching remove buttons on other tags.
+        await this.task
+            .getByTestId("task-details-status-trigger-matrix-value")
+            .getByRole("button", { name: "Remove tag" })
+            .click();
         const response = await update;
         expect(response.ok(), `${response.status()}: ${await response.text()}`).toBeTruthy();
     }

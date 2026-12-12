@@ -28,7 +28,10 @@ const fabStyle: React.CSSProperties = {
     position: "fixed",
     right: 20,
     bottom: 20,
-    zIndex: 45,
+    // Keep the FAB below Blueprint's overlay layer (drawer/popover/dialog use z-index 20,
+    // toasts 40). A higher value let the FAB intercept clicks on content inside the task
+    // details drawer (e.g. the comment send button in the bottom-right corner).
+    zIndex: 10,
     borderRadius: 28,
     width: 56,
     height: 56,
@@ -221,8 +224,8 @@ export function MessageBubble({
                                             const next = checked
                                                 ? values.filter(id => id !== option.id)
                                                 : w.control === "radio"
-                                                ? [option.id]
-                                                : [...values, option.id];
+                                                  ? [option.id]
+                                                  : [...values, option.id];
                                             return { ...previous, [w.id]: next };
                                         });
                                     };

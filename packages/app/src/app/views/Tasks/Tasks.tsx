@@ -41,10 +41,10 @@ function readFilterDate(searchParams: URLSearchParams, key: string): Date | unde
     const iso = ISO_DAY.test(raw)
         ? `${raw}T00:00:00.000Z`
         : moment && moment[2]
-        ? raw
-        : moment
-        ? `${moment[1]}Z`
-        : "";
+          ? raw
+          : moment
+            ? `${moment[1]}Z`
+            : "";
     if (!iso) {
         return undefined;
     }
@@ -201,6 +201,7 @@ export const Tasks = () => {
                         title={translate("No tasks found")}
                         icon="filter"
                         description={translate("No matching tasks filter")}
+                        testId="tasks-no-filter-slate"
                     />
                 </Grid>
             );
@@ -213,6 +214,7 @@ export const Tasks = () => {
                         title={translate("Could not load tasks")}
                         icon="error"
                         description={loadError}
+                        testId="tasks-error-slate"
                     />
                 </Grid>
             );

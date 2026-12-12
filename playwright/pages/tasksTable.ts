@@ -159,6 +159,27 @@ class TasksTable {
         await this.page.getByTestId("tasks-no-match-slate").waitFor({ state: "visible" });
     }
 
+    /** Navigates to `/app/tasks` without any filter and waits for the "no filter" blank slate. */
+    public async expectNoFilterSlate() {
+        await this.page.goto("/app/tasks");
+        await this.page.getByTestId("tasks-no-filter-slate").waitFor({ state: "visible" });
+    }
+
+    /**
+     * Navigates with a filter the API rejects (e.g. a malformed uuid) and waits for the
+     * load-error blank slate, proving the failure path renders instead of hanging.
+     */
+    public async expectErrorSlate(query: Record<string, string>) {
+        const qs = new URLSearchParams(query).toString();
+        await this.page.goto(`/app/tasks?${qs}`);
+        await this.page.getByTestId("tasks-error-slate").waitFor({ state: "visible" });
+    }
+
+    /** Clicks a row's title cell, which opens the task for the table's route context. */
+    public async openTaskFromRow(taskId: string) {
+        await this.cell(taskId, "title").click();
+    }
+
     /**
      * Task ids the filtered list route returns for the same query keys the view uses.
      * Awaits the API response, so a scenario can compare the server's answer with the rendered DOM.
@@ -415,6 +436,18 @@ class TasksTable {
         if (!response.ok) throw new Error(`Setting task progress failed with HTTP ${response.status}`);
     }
 
+    /** Sets a task's description through the API. */
+    public async setTaskDescriptionViaApi(taskId: string, description: string) {
+        const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}`, { description });
+        if (!response.ok) throw new Error(`Setting task description failed with HTTP ${response.status}`);
+    }
+
+    /** Opens the task-details drawer through the `/app/tasks/:tid` deep link, keeping the filter search. */
+    public async openTaskDetailsDeepLink(taskId: string, query: Record<string, string>) {
+        const qs = new URLSearchParams(query).toString();
+        await this.page.goto(`/app/tasks/${taskId}${qs ? `?${qs}` : ""}`);
+    }
+
     /** Seeds a task's due date and progress for a filtered-list scenario. */
     public async setTaskDueDateAndProgressViaApi(taskId: string, dueDate: string, progress: number) {
         const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}`, {
@@ -471,10 +504,28 @@ class TasksTable {
         if (!response.ok) throw new Error(`Setting task links failed with HTTP ${response.status}`);
     }
 
+    /** Renames a task through the API (lets a scenario change a record outside the open page). */
+    public async setTaskTitleViaApi(taskId: string, title: string) {
+        const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}`, { title });
+        if (!response.ok) throw new Error(`Setting task title failed with HTTP ${response.status}`);
+    }
+
     /** Marks a task complete or open through the API. */
     public async setTaskDoneViaApi(taskId: string, done: boolean) {
         const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}`, { done });
         if (!response.ok) throw new Error(`Setting task completion failed with HTTP ${response.status}`);
+    }
+
+    /** Sets a task's priority through the API. */
+    public async setTaskPriorityViaApi(taskId: string, priority: string) {
+        const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}`, { priority });
+        if (!response.ok) throw new Error(`Setting task priority failed with HTTP ${response.status}`);
+    }
+
+    /** Archives a task through the API (the archive route takes no body). */
+    public async archiveTaskViaApi(taskId: string) {
+        const response = await this.mutateApi("PATCH", `/api/tasks/${taskId}/archive`);
+        if (!response.ok) throw new Error(`Archiving the task failed with HTTP ${response.status}`);
     }
 
     /** Hard-deletes a task through the API. */

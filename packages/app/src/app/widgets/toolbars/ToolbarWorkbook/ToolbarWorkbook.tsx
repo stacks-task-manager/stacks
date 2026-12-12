@@ -115,18 +115,25 @@ export const ToolbarWorkbook = ({
                                         icon={<Icon icon="lock-01" />}
                                         text={`${translate("Permissions")}...`}
                                         onClick={handlePermissions}
+                                        data-testid="workbook-menu-permissions"
                                     />
                                     <MenuDivider />
-                                    <MenuItem icon={<Icon icon="download-04" />} text={translate("Export")}>
+                                    <MenuItem
+                                        icon={<Icon icon="download-04" />}
+                                        text={translate("Export")}
+                                        data-testid="workbook-menu-export"
+                                    >
                                         <MenuItem
                                             icon={<Icon icon="download-04" />}
                                             text={translate("Export as", { type: ".json" })}
                                             onClick={() => handleExport("json")}
+                                            data-testid="workbook-menu-export-json"
                                         />
                                         <MenuItem
                                             icon={<Icon icon="download-04" />}
                                             text={translate("Export as", { type: ".xlsx" })}
                                             onClick={() => handleExport("excel")}
+                                            data-testid="workbook-menu-export-excel"
                                         />
                                     </MenuItem>
                                     <MenuDivider />
@@ -156,14 +163,21 @@ export const ToolbarWorkbook = ({
                         value={query}
                         placeholder={translate("Search tasks")}
                         onChange={event => onQueryChange(event.currentTarget.value)}
+                        data-testid="workbook-task-search"
                     />
                     <SectionToolbarDivider />
                     <ReloadButton
                         tooltip={translate("Reload tasks")}
                         placement="bottom-end"
+                        data-testid="workbook-reload-tasks"
                         onClick={onReloadTasks}
                     />
-                    <Button icon={<Icon icon="plus" />} intent="primary" onClick={toggleNewTask}>
+                    <Button
+                        icon={<Icon icon="plus" />}
+                        intent="primary"
+                        onClick={toggleNewTask}
+                        data-testid="workbook-add-task-button"
+                    >
                         {translate("Add task")}
                     </Button>
                 </SectionToolbarSide>
