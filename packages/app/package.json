@@ -61,7 +61,7 @@
         "@tiptap/pm": "3.32.0",
         "@tiptap/react": "3.32.0",
         "@tiptap/starter-kit": "3.32.0",
-        "@tiptap/suggestion": "3.32.0",
+        "@tiptap/suggestion": "3.35.2",
         "axios": "^1.20.0",
         "classnames": "^2.5.1",
         "date-fns": "^4.1.0",

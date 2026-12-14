@@ -6433,7 +6433,7 @@ __metadata:
     "@tiptap/pm": 3.32.0
     "@tiptap/react": 3.32.0
     "@tiptap/starter-kit": 3.32.0
-    "@tiptap/suggestion": 3.32.0
+    "@tiptap/suggestion": 3.35.2
     "@types/classnames": ^2.3.1
     "@types/jest": ^30.0.0
     "@types/lodash": ^4.17.27
@@ -7954,14 +7954,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/suggestion@npm:3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/suggestion@npm:3.32.0"
+"@tiptap/suggestion@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/suggestion@npm:3.35.2"
   peerDependencies:
     "@floating-ui/dom": ^1.0.0
-    "@tiptap/core": 3.32.0
-    "@tiptap/pm": 3.32.0
-  checksum: 59dba1d3f161885ec9e5aac12d4eadb1648057397d8b91ff495b758846d67a1a49f8847a8d00cb7e1288826ca042dd51e602771f64fc201deffd982612c7bc0a
+    "@tiptap/core": 3.35.2
+    "@tiptap/pm": 3.35.2
+  checksum: 3978bc37b28a392fa773c8ee64324c538a79b51be694667f640df7130a12ae8da439c8795b40f83078dc82857f21087307c6d6887164c68d32dc72a8c960b592
   languageName: node
   linkType: hard
 
