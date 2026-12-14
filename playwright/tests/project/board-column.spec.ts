@@ -355,32 +355,55 @@ test.describe("Project - Board column", () => {
         await board.deleteColumn(COLUMN_NAME);
     });
 
-    test.skip("Should order tasks via the column context menu", async () => {
-        const COLUMN_NAME = "Column with tasks";
+    test("Should order tasks via the column context menu", async () => {
+        const COLUMN_NAME = "Ordered column";
         await board.addColumn(COLUMN_NAME);
 
         const column = await board.getColumnByName(COLUMN_NAME);
         await expect(column).toBeVisible();
 
-        const priorities = ["Low", "Medium", "High", "Critical"];
-        const taskCount = 4;
-        for (let i = 0; i < taskCount; i++) {
+        // Create the tasks from highest to lowest priority so the initial display
+        // order (creation order) differs from the priority order.
+        const tasks = [
+            { title: "Critical task", priority: "Critical" },
+            { title: "High task", priority: "High" },
+            { title: "Medium task", priority: "Medium" },
+            { title: "Low task", priority: "Low" },
+        ];
+        for (const task of tasks) {
             await project.addTask({
                 project: projectName,
-                column: MAIN_COLUMN,
-                task: {
-                    title: `Task ${i + 1}`,
-                    priority: priorities[i],
-                },
+                column: COLUMN_NAME,
+                task,
             });
         }
 
-        await expect(column.getByTestId("task-card")).toHaveCount(taskCount);
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Critical task",
+            "High task",
+            "Medium task",
+            "Low task",
+        ]);
+
+        await board.orderColumnTasks(COLUMN_NAME, "priority-asc");
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Low task",
+            "Medium task",
+            "High task",
+            "Critical task",
+        ]);
+
+        // The new order persists across reloads.
+        await page.reload();
+        await board.getCardByName("Low task").waitFor({ state: "visible" });
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Low task",
+            "Medium task",
+            "High task",
+            "Critical task",
+        ]);
 
         await board.deleteColumn(COLUMN_NAME);
-
-        // column ordering is broken
-        await expect(1).toEqual(2);
     });
 
     test("Should set task limit", async () => {
@@ -453,8 +476,46 @@ test.describe("Project - Board column", () => {
         await board.deleteColumn(COLUMN_NAME);
     });
 
-    test.skip("Should reorder tasks by drag and drop", async () => {
-        await expect(1).toEqual(2);
+    test("Should reorder tasks by drag and drop", async () => {
+        const COLUMN_NAME = "Drag column";
+        await board.addColumn(COLUMN_NAME);
+
+        await board.addTaskToColumn(COLUMN_NAME, "Task Alpha");
+        await board.addTaskToColumn(COLUMN_NAME, "Task Bravo");
+        await board.addTaskToColumn(COLUMN_NAME, "Task Charlie");
+
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Task Alpha",
+            "Task Bravo",
+            "Task Charlie",
+        ]);
+
+        // Drag the last card above the first one.
+        await board.dragTaskWithinColumn("Task Charlie", COLUMN_NAME, "Task Alpha", "before");
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Task Charlie",
+            "Task Alpha",
+            "Task Bravo",
+        ]);
+
+        // Drag the first card below the second one.
+        await board.dragTaskWithinColumn("Task Charlie", COLUMN_NAME, "Task Alpha", "after");
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Task Alpha",
+            "Task Charlie",
+            "Task Bravo",
+        ]);
+
+        // The new order persists across reloads.
+        await page.reload();
+        await board.getCardByName("Task Alpha").waitFor({ state: "visible" });
+        await expect(await board.getTaskTitlesInColumn(COLUMN_NAME)).toEqual([
+            "Task Alpha",
+            "Task Charlie",
+            "Task Bravo",
+        ]);
+
+        await board.deleteColumn(COLUMN_NAME);
     });
 
     test("Should move tasks to another column by drag and drop", async () => {
@@ -520,9 +581,28 @@ test.describe("Project - Board column", () => {
         expect(cols4).toEqual(["Column 1"]);
     });
 
-    test.skip("Should change task counter", async () => {
-        // columns - task - counter;
-        await expect(1).toEqual(2);
+    test("Should change task counter", async () => {
+        const COLUMN_NAME = "Counted column";
+        await board.addColumn(COLUMN_NAME);
+
+        const counter = board.getTaskCounter(COLUMN_NAME);
+        await expect(counter).toHaveText("0");
+
+        await board.addTaskToColumn(COLUMN_NAME, "Counted task 1");
+        await expect(counter).toHaveText("1");
+        await board.addTaskToColumn(COLUMN_NAME, "Counted task 2");
+        await expect(counter).toHaveText("2");
+
+        // Completing a task keeps it counted; the board's default filter hides done cards,
+        // so delete the remaining visible card to bring the counter down.
+        const menu = await board.openTaskContextMenu("Counted task 1");
+        await menu.toggleDone();
+        await expect(counter).toHaveText("2");
+
+        await board.deleteTaskCard("Counted task 2");
+        await expect(counter).toHaveText("1");
+
+        await board.deleteColumn(COLUMN_NAME);
     });
 
     test("Should delete a column (including tasks)", async () => {

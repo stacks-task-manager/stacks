@@ -29,7 +29,7 @@ interface IStackHeaderMenuProps {
     maxTasks: number;
     tint?: string;
     completedCount: number;
-    sorting?: TASKSORTING;
+    sorting?: TASKSORTING | null;
     onAdd: () => void;
 }
 
@@ -88,8 +88,13 @@ export const StackHeaderMenu: FunctionComponent<IStackHeaderMenuProps> = ({
             <MenuItem icon={<Icon icon="plus" />} text={translate("Add task")} onClick={onAdd} />
             <MenuDivider />
 
-            <MenuItem icon={<Icon icon="switch-vertical-01" />} text={translate("Order tasks")}>
+            <MenuItem
+                data-testid="column-order-tasks"
+                icon={<Icon icon="switch-vertical-01" />}
+                text={translate("Order tasks")}
+            >
                 <MenuItem
+                    data-testid="column-order-manual"
                     icon="hand"
                     text={translate("Manual")}
                     labelElement={sorting == null ? <Icon icon="check" /> : undefined}
@@ -97,12 +102,14 @@ export const StackHeaderMenu: FunctionComponent<IStackHeaderMenuProps> = ({
                 />
                 <MenuDivider />
                 <MenuItem
+                    data-testid="column-order-title-asc"
                     icon="sort-alphabetical"
                     text={translate("Title asc")}
                     labelElement={sorting === TASKSORTING.TITLEASC ? <Icon icon="check" /> : undefined}
                     onClick={() => StacksActions.orderTasks(stackId, TASKSORTING.TITLEASC)}
                 />
                 <MenuItem
+                    data-testid="column-order-title-desc"
                     icon="sort-alphabetical-desc"
                     text={translate("Title desc")}
                     labelElement={sorting === TASKSORTING.TITLEDESC ? <Icon icon="check" /> : undefined}
@@ -110,12 +117,14 @@ export const StackHeaderMenu: FunctionComponent<IStackHeaderMenuProps> = ({
                 />
                 <MenuDivider />
                 <MenuItem
+                    data-testid="column-order-priority-asc"
                     icon="sort-alphabetical"
                     text={translate("Priority asc")}
                     labelElement={sorting === TASKSORTING.PRIROITYASC ? <Icon icon="check" /> : undefined}
                     onClick={() => StacksActions.orderTasks(stackId, TASKSORTING.PRIROITYASC)}
                 />
                 <MenuItem
+                    data-testid="column-order-priority-desc"
                     icon="sort-alphabetical-desc"
                     text={translate("Priority desc")}
                     labelElement={sorting === TASKSORTING.PRIORITYDESC ? <Icon icon="check" /> : undefined}
@@ -123,12 +132,14 @@ export const StackHeaderMenu: FunctionComponent<IStackHeaderMenuProps> = ({
                 />
                 <MenuDivider />
                 <MenuItem
+                    data-testid="column-order-duedate-asc"
                     icon="sort-numerical"
                     text={translate("Due Date asc")}
                     labelElement={sorting === TASKSORTING.DUEDATEASC ? <Icon icon="check" /> : undefined}
                     onClick={() => StacksActions.orderTasks(stackId, TASKSORTING.DUEDATEASC)}
                 />
                 <MenuItem
+                    data-testid="column-order-duedate-desc"
                     icon="sort-numerical-desc"
                     text={translate("Due Date desc")}
                     labelElement={sorting === TASKSORTING.DUEDATEDESC ? <Icon icon="check" /> : undefined}
@@ -136,12 +147,14 @@ export const StackHeaderMenu: FunctionComponent<IStackHeaderMenuProps> = ({
                 />
                 <MenuDivider />
                 <MenuItem
+                    data-testid="column-order-startdate-asc"
                     icon="sort-numerical"
                     text={translate("Start Date asc")}
                     labelElement={sorting === TASKSORTING.STARTDATEASC ? <Icon icon="check" /> : undefined}
                     onClick={() => StacksActions.orderTasks(stackId, TASKSORTING.STARTDATEASC)}
                 />
                 <MenuItem
+                    data-testid="column-order-startdate-desc"
                     icon="sort-numerical-desc"
                     text={translate("Start Date desc")}
                     labelElement={sorting === TASKSORTING.STARTDATEDESC ? <Icon icon="check" /> : undefined}

@@ -63,7 +63,7 @@ export class Subtasks {
         const menu = await this.openSubtaskMenu(row, subtaskId);
         const detachAction = menu.getByTestId(`subtask-menu-detach-${subtaskId}`);
         await expect(detachAction).toBeVisible();
-        await detachAction.click({ force: true });
+        await detachAction.click();
         const confirmButton = this.page.getByTestId("confirm-dialog-confirm-button");
         await expect(confirmButton).toBeVisible();
         const updateResponse = this.page.waitForResponse(
@@ -81,7 +81,7 @@ export class Subtasks {
         const menu = await this.openSubtaskMenu(row, subtaskId);
         const deleteAction = menu.getByTestId(`subtask-menu-delete-${subtaskId}`);
         await expect(deleteAction).toBeVisible();
-        await deleteAction.click({ force: true });
+        await deleteAction.click();
         const confirmButton = this.page.getByTestId("confirm-dialog-confirm-button");
         await expect(confirmButton).toBeVisible();
         const deleteResponse = this.page.waitForResponse(
@@ -252,6 +252,10 @@ export class Subtasks {
             "data-selected",
             String(assigned)
         );
+        // The popover moves focus to its search input only after its open animation finishes.
+        // Waiting for that focus keeps the Escape below on the input handler (which stops
+        // propagation), instead of racing it against the drawer's container keydown handler.
+        await expect(this.page.getByTestId("assignees-search")).toBeFocused();
         await this.page.keyboard.press("Escape");
         await expect(this.page.getByTestId("person-item-current-user").first()).toBeHidden();
     }
@@ -271,12 +275,32 @@ export class Subtasks {
     }
 
     private async openSubtaskMenu(row: Locator, subtaskId: string): Promise<Locator> {
-        await row.hover();
         const menuButton = row.getByTestId("subtask-menu-button");
-        await expect(menuButton).toBeVisible();
-        await menuButton.click();
         const menu = this.page.getByTestId(`subtask-menu-${subtaskId}`);
-        await expect(menu).toBeVisible();
+        // The menu button is hover-revealed by design: .subtask-wrapper:hover .hiddable
+        // toggles its visibility in _subtask.scss. A re-render after the detach reload can
+        // reset the drawer scroll between the hover and the click, which drops :hover and
+        // hides the button again. Re-establish the hover and retry the click until the menu
+        // opens so the click always lands on the designed hover interaction.
+        await expect
+            .poll(
+                async () => {
+                    if (await menu.isVisible()) {
+                        return true;
+                    }
+                    await row.hover().catch(() => undefined);
+                    if (!(await menuButton.isVisible())) {
+                        return false;
+                    }
+                    await menuButton.click({ timeout: 1000 }).catch(() => undefined);
+                    return await menu
+                        .waitFor({ state: "visible", timeout: 1000 })
+                        .then(() => true)
+                        .catch(() => false);
+                },
+                { timeout: 10000, message: "subtask menu to open" }
+            )
+            .toBe(true);
         return menu;
     }
 }

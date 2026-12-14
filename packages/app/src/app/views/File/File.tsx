@@ -30,8 +30,15 @@ export const File = () => {
     };
 
     const loadFile = useCallback(async () => {
-        const files = await FilesActions.load(params.id!, FILES_TYPE.FILE);
-        const file = files.at(0);
+        // Silent: a missing or deleted document makes the request 404, and this view owns
+        // the not-found UX (warning toast + redirect home) instead of the shared error toast.
+        let files: IAttachment[] | null = null;
+        try {
+            files = await FilesActions.load(params.id!, FILES_TYPE.FILE, { silent: true });
+        } catch {
+            // Handled by the not-found branch below.
+        }
+        const file = files?.at(0);
 
         if (!file) {
             window.toaster.show({

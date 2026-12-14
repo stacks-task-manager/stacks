@@ -138,3 +138,31 @@ describe("stack task order authorization", () => {
         expect(mocks.update).not.toHaveBeenCalled();
     });
 });
+
+describe("stack sorting preference updates", () => {
+    it("persists an explicit null sorting value when switching back to Manual", async () => {
+        await expect(StacksLoader.update("stack", { sorting: null }, transaction)).resolves.toMatchObject({
+            sorting: null,
+        });
+
+        expect(mocks.update).toHaveBeenCalledWith(
+            expect.objectContaining({ id: "stack", data: expect.objectContaining({ sorting: null }) })
+        );
+    });
+
+    it("persists a sorting preference together with the rewritten task order", async () => {
+        await expect(
+            StacksLoader.update(
+                "stack",
+                { sorting: "title-asc", tasksOrder: ["visible", "private"] },
+                transaction
+            )
+        ).resolves.toMatchObject({ sorting: "title-asc", tasksOrder: ["visible", "private"] });
+
+        expect(mocks.update).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ sorting: "title-asc", tasksOrder: ["visible", "private"] }),
+            })
+        );
+    });
+});

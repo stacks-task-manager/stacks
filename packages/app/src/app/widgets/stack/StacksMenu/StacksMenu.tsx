@@ -133,6 +133,7 @@ export const StacksMenu: FunctionComponent<IStacksMenuProps> = ({
                             <MenuItem
                                 key={stack.id}
                                 id={`stack-menuitem-${stack.id}`}
+                                data-testid={`stack-select-item-${stack.id}`}
                                 text={stack.title}
                                 icon={
                                     <Icon

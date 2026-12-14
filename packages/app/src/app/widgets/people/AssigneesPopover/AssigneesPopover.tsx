@@ -61,6 +61,7 @@ export const AssigneesPopover: FunctionComponent<IAssigneesPopoverProps> = ({
     const debounce = useRef<NodeJS.Timeout | null>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const dismissRef = useRef<HTMLButtonElement>(null);
+    const isOpenRef = useRef(false);
 
     useEffect(() => {
         if (searchRef.current) {
@@ -72,6 +73,24 @@ export const AssigneesPopover: FunctionComponent<IAssigneesPopoverProps> = ({
             setSelected(undefined);
         }
     }, [open]);
+
+    // Blueprint only handles Escape while focus is inside the popover (its overlay container keydown
+    // handler), so Escape does nothing in the window between opening and the search input taking
+    // focus. Close from the document instead; the search input stops propagation for its own keys,
+    // so this never double-fires while the input is focused.
+    useEffect(() => {
+        const handleDocumentKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && isOpenRef.current) {
+                dismissRef.current?.click();
+            }
+        };
+
+        document.addEventListener("keydown", handleDocumentKeyDown);
+
+        return () => {
+            document.removeEventListener("keydown", handleDocumentKeyDown);
+        };
+    }, []);
 
     const filteredPeople = useMemo(() => {
         const { people } = PeopleStore.get();
@@ -206,7 +225,15 @@ export const AssigneesPopover: FunctionComponent<IAssigneesPopoverProps> = ({
         }
     };
 
+    const handleOpening = () => {
+        isOpenRef.current = true;
+        if (onPopupToggle) {
+            onPopupToggle(true);
+        }
+    };
+
     const handleClosed = () => {
+        isOpenRef.current = false;
         setOpen(false);
         setQuery("");
         onPopupToggle ? () => onPopupToggle(false) : undefined;
@@ -226,7 +253,7 @@ export const AssigneesPopover: FunctionComponent<IAssigneesPopoverProps> = ({
 
     return (
         <Popover
-            onOpening={onPopupToggle ? () => onPopupToggle(true) : undefined}
+            onOpening={handleOpening}
             onOpened={() => setOpen(true)}
             onClosed={handleClosed}
             captureDismiss
@@ -239,6 +266,7 @@ export const AssigneesPopover: FunctionComponent<IAssigneesPopoverProps> = ({
                         style={{ display: "none" }}
                     />
                     <InputGroup
+                        data-testid="assignees-search"
                         leftIcon={<Icon icon="search" />}
                         placeholder={translate("Search person")}
                         inputRef={searchRef}

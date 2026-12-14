@@ -353,6 +353,11 @@ const Task: FunctionComponent<ITaskProps> = React.memo(
                 data-testid="task-details"
                 data-id={task.id}
                 {...getRootProps()}
+                // react-dropzone marks its root aria-disabled when the dropzone is disabled
+                // (done/archived task), which would label the entire drawer subtree disabled —
+                // including the overflow menu that reopens completed tasks. Keep the dropzone
+                // behavior, but drop that claim from the drawer root.
+                aria-disabled={undefined}
                 onFocus={noop}
                 onBlur={noop}
             >

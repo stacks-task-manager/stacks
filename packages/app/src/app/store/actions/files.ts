@@ -4,10 +4,15 @@
  */
 import { FilesAPI } from "app/api";
 import { FILES_TYPE, IAttachment } from "@stacks/types";
+import type { SilencedAxiosRequestConfig } from "app/api/request";
 import { openInNewTab } from "app/utils/browser";
 
-const load = async (resourceId: string, type: FILES_TYPE): Promise<IAttachment[]> => {
-    return await FilesAPI.load(resourceId, type);
+const load = async (
+    resourceId: string,
+    type: FILES_TYPE,
+    config?: SilencedAxiosRequestConfig
+): Promise<IAttachment[]> => {
+    return await FilesAPI.load(resourceId, type, config);
 };
 
 const remove = async (attachmentId: string) => {

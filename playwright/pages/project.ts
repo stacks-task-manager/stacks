@@ -139,16 +139,35 @@ class Project extends Base {
     }
 
     public async exportProject(format: "xlsx" | "json" | "pdf"): Promise<ExportResult> {
+        // PDF export must run from the overview view. Capture the active view and restore it
+        // afterwards so the switch does not leak into later steps/tests that assume their own
+        // view (the reload button, for example, only renders on board/list/gantt).
+        const previousView = format === "pdf" ? await this.activeView() : null;
         if (format === "pdf") await this.switchView("overview");
-        await this.openMenu();
-        await this.menuItem("project-menu-export").hover();
+        try {
+            await this.openMenu();
 
-        const item = this.page.getByTestId(`project-menu-export-${format}`);
-        await item.waitFor({ state: "visible" });
-        return this.captureExport(async () => {
-            await item.click();
-            await this.menu.waitFor({ state: "hidden" });
-        });
+            const exportItem = this.menuItem("project-menu-export");
+            const item = this.page.getByTestId(`project-menu-export-${format}`);
+            await exportItem.hover();
+            try {
+                await item.waitFor({ state: "visible", timeout: 3000 });
+            } catch {
+                // The export submenu is a hover-only Blueprint popover. If the menu re-rendered
+                // after the pointer landed (e.g. a store/poller update replaced the node), the
+                // popover never received a mouseenter and no child ever mounts. Move the pointer
+                // off the trigger and hover again so a fresh mouseenter reopens the submenu.
+                await this.page.mouse.move(0, 0);
+                await exportItem.hover();
+                await item.waitFor({ state: "visible" });
+            }
+            return await this.captureExport(async () => {
+                await item.click();
+                await this.menu.waitFor({ state: "hidden" });
+            });
+        } finally {
+            if (previousView && previousView !== "overview") await this.switchView(previousView);
+        }
     }
 
     /** Archives all completed tasks (confirms the warning dialog). */
@@ -211,6 +230,10 @@ class Project extends Base {
         }
 
         await this.newTaskDialog.saveButton.click();
+        // The dialog closes with an exit transition; wait until it unmounts so
+        // subsequent interactions (notably raw-mouse drags, which bypass
+        // actionability checks) do not hit the still-mounted overlay.
+        await this.newTaskDialog.dialog.waitFor({ state: "hidden" });
     }
 
     public async openMenu() {
@@ -305,6 +328,21 @@ class Project extends Base {
 
     public viewToggle(view: ProjectViewId): Locator {
         return this.viewsMenu.getByTestId(`project-view-toggle-${view}`);
+    }
+
+    /**
+     * Returns the currently active project view, or null when it cannot be determined.
+     * Reads each view tab's data-active flag; disabled views render no tab, so the
+     * isVisible guard keeps getAttribute from blocking on a missing element.
+     */
+    public async activeView(): Promise<ProjectViewId | null> {
+        for (const view of PROJECT_VIEW_IDS) {
+            const tab = this.viewTab(view);
+            if ((await tab.isVisible()) && (await tab.getAttribute("data-active")) === "true") {
+                return view;
+            }
+        }
+        return null;
     }
 
     public async switchView(view: ProjectViewId) {

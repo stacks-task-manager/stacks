@@ -55,6 +55,7 @@ void (async () => {
     LicenseActions.setLicense(license);
     PreferencesActions.set(preferences);
     ProjectFiltersActions.loadSaved();
+    AiChatActions.loadSaved();
     AiChatActions.setServerEnabled(Boolean(aiChat?.enabled));
     await CalendarActions.hydrateFromBoot(integrations);
 
