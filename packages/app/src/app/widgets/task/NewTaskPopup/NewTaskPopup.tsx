@@ -519,6 +519,7 @@ const ProjectSelect: FunctionComponent<IProjectSelectProps> = ({ projectId, onCh
                                     key={project.id}
                                     text={project.title}
                                     icon={<Icon icon={APPICONS.PROJECT} />}
+                                    data-testid={`project-select-item-${project.id}`}
                                     labelElement={
                                         projectId === project.id ? <Icon icon="check" /> : undefined
                                     }

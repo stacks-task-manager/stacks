@@ -189,7 +189,7 @@ test.describe("Project - Task activity", () => {
     test("Should show another author's task rename in activity after reload", async () => {
         const taskId = await taskDetails.getTaskId();
         const title = `Cross-author activity ${crypto.randomUUID()}`;
-        await taskDetails.setTitle(title);
+        await taskDetails.renameAndWaitForActivityLog(title);
         await taskDetails.reloadAndWaitForTaskData();
         await activity.open();
         await activity.expectRenameFromAuthor(title, "Admin User");

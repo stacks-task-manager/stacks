@@ -66,6 +66,7 @@ export const PriorityFilter: FunctionComponent<IPriorityFilterProps> = memo(func
                 renderTarget={({ isOpen, ref, ...props }) => (
                     <Button
                         fill
+                        data-testid="task-filter-priority-button"
                         icon={<Icon icon={icon} color={color} />}
                         endIcon={<Icon icon="chevron-down" />}
                         alignText={Alignment.START}

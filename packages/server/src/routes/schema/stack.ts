@@ -32,7 +32,8 @@ export const StackUpdateSchema = z
         tint: z.string().optional(),
         collapsed: z.boolean().optional(),
         maxTasks: z.number().optional(),
-        sorting: z.string().optional(),
+        /** Explicit `null` clears the preference and switches the column back to Manual. */
+        sorting: z.string().nullable().optional(),
         tasks: z.array(z.string()).optional(),
         tasksOrder: z.array(z.uuid()).optional(),
     })

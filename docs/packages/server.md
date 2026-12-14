@@ -75,6 +75,12 @@ yarn dev:server   # rebuilds internal libs, then `tsx watch` with --inspect
 
 The server listens on `APP_PORT` (`3000` by default) and is the URL you visit in dev — it serves auth/login HTML directly and reverse-proxies `/app/*` and `/static/*` to the webpack dev server on `3001`. The proxy target is hardcoded to `localhost:3001`, so the app's dev server must run on that port.
 
+### Resetting the development database
+
+`yarn reset:db` (or `yarn workspace @stacks/server run reset:db`) drops every table, recreates the schema from the Sequelize models, and runs the boot-time seeding pipeline ([`src/seed/index.ts`](../../packages/server/src/seed/index.ts)) in the same order the server bootstrap uses — leaving the database in the state it would be in right after the app's first run: license tenants, default roles, admin users, and default calendars.
+
+It reads `packages/server/.env` (same connection target as `yarn dev:server`) and the license from `packages/server/license.key`. It refuses to run with `NODE_ENV=production` and asks for interactive confirmation (type the database name); pass `--yes` to skip the prompt. Uploaded files under `packages/server/uploads/` are not touched. The script lives under `scripts/`, so it is not shipped in release bundles.
+
 ## Importing a workspace from the Desktop Stacks app
 
 The Desktop Stacks app stores each workspace as a folder of JSON + binary files on disk. The server includes a one-shot importer ([`src/seed/workspace.ts`](../../packages/server/src/seed/workspace.ts), called from [`src/seed/index.ts`](../../packages/server/src/seed/index.ts) as part of the boot-time seeding pipeline) that reads a workspace export, rewrites the IDs to fresh UUIDs, and inserts it into the database.

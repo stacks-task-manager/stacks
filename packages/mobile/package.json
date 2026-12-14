@@ -22,8 +22,8 @@
         "@gorhom/bottom-sheet": "^5.2.14",
         "@react-native-community/datetimepicker": "9.2.1",
         "@react-native-masked-view/masked-view": "0.3.2",
-        "@react-navigation/drawer": "^7.5.0",
-        "@react-navigation/native": "^7.0.0",
+        "@react-navigation/drawer": "^7.14.5",
+        "@react-navigation/native": "^7.5.2",
         "@stacks/types": "workspace:*",
         "@tanstack/react-query": "^5.107.1",
         "@tiptap/core": "3.32.0",
@@ -44,7 +44,7 @@
         "react-native-keyboard-controller": "1.21.9",
         "react-native-reanimated": "4.5.1",
         "react-native-safe-area-context": "~5.7.0",
-        "react-native-screens": "~4.26.0",
+        "react-native-screens": "~4.30.1",
         "react-native-svg": "15.15.4",
         "react-native-webview": "13.16.1",
         "react-native-worklets": "0.10.1",
@@ -53,7 +53,7 @@
         "uniwind": "^1.10.0"
     },
     "devDependencies": {
-        "@types/react": "~19.3.0",
+        "@types/react": "~19.3.3",
         "babel-plugin-module-resolver": "^5.0.0",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.2",

@@ -41,6 +41,7 @@
         "dev:locales": "yarn workspace @stacks/locales-tui start",
         "dev:mobile": "yarn workspace @stacks/mobile start",
         "reset-dev-password": "yarn workspace @stacks/db reset-password:dev",
+        "reset:db": "yarn workspace @stacks/server run reset:db",
         "build:internal": "yarn build:types && yarn install --mode=skip-build && yarn build:db && yarn build:license && yarn build:translations",
         "update:types:build": "yarn build:internal",
         "update:types": "yarn build:internal && yarn install",
@@ -93,7 +94,7 @@
         "node-forge": "^1",
         "prettier": "^3.9.10",
         "prompts": "^2.4.2",
-        "vite": "^8.3.6"
+        "vite": "^8.3.8"
     },
     "packageManager": "yarn@3.6.4",
     "engines": {

@@ -41,3 +41,20 @@ it("rejects malformed stack IDs before detail or update loaders run", async () =
     expect(mocks.getOne).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
 });
+
+it("accepts an explicit null sorting value to clear the ordering preference", async () => {
+    vi.clearAllMocks();
+    const app = mountApi();
+
+    const response = await app.request("/api/stacks/00000000-0000-0000-0000-000000000000", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sorting: null }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith(
+        "00000000-0000-0000-0000-000000000000",
+        expect.objectContaining({ sorting: null })
+    );
+});

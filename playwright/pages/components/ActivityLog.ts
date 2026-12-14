@@ -23,15 +23,30 @@ export class ActivityLog {
     }
 
     public async open(): Promise<void> {
-        // Trigger lazy comments through the stable task scroller rather than a
-        // divider that can detach while the reloaded task finishes rendering.
-        const scroller = this.page.getByTestId("task-details-scroll-area");
-        await scroller.evaluateAll(elements => {
-            for (const element of elements) element.scrollTop = element.scrollHeight;
-        });
-        await this.toggleLogs.waitFor({ state: "visible", timeout: 10000 });
-        await this.toggleLogs.click();
-        await this.list.waitFor({ state: "visible" });
+        // The comments section mounts lazily and its toggle flips local state, so the
+        // drawer can still be settling after a reload (realtime updates re-render it and
+        // a click can land mid-render). Retry once: re-scroll, re-assert the toggle, and
+        // only click while collapsed so an already-expanded list is never toggled off.
+        for (let attempt = 0; ; attempt++) {
+            // Trigger lazy comments through the stable task scroller rather than a
+            // divider that can detach while the reloaded task finishes rendering.
+            const scroller = this.page.getByTestId("task-details-scroll-area");
+            await scroller.evaluateAll(elements => {
+                for (const element of elements) element.scrollTop = element.scrollHeight;
+            });
+            await this.toggleLogs.waitFor({ state: "visible", timeout: 10000 });
+            if (!(await this.list.isVisible())) {
+                await this.toggleLogs.click();
+            }
+            try {
+                await this.list.waitFor({ state: "visible", timeout: 10000 });
+                return;
+            } catch (error) {
+                if (attempt >= 1) {
+                    throw error;
+                }
+            }
+        }
     }
 
     public async countEntries(): Promise<number> {

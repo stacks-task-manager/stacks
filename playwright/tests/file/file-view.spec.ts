@@ -48,6 +48,15 @@ test.afterEach(async () => {
         await getDb().cleanupDocument(createdDocId);
         createdDocId = null;
     }
+    // The cleanup above deletes rows directly in the DB, behind the app's back: the server
+    // sends no realtime emit for out-of-band deletes, and the delete emit for the app's own
+    // document is echo-suppressed client-side (matching instanceId) because the optimistic
+    // removal already applied it. The shared page's in-memory records store would therefore
+    // keep listing the deleted documents as stale sidebar rows (same generated name) for the
+    // next test. Reloading re-syncs the store with the DB so every test starts clean.
+    if (page && !page.isClosed()) {
+        await page.reload();
+    }
 });
 
 test("quick add uploads a file, navigates to the file view, and shows name and size", async () => {
@@ -90,7 +99,7 @@ test("the file menu deletes the file, removes the sidebar document, and 404s on 
     await file.expectSidebarDocumentGone(FILE_NAME);
 
     // Revisit the (now deleted) file → the "requested file was not found" path.
-    await page.goto(`/file/${createdDocId}`);
+    await page.goto(`/app/file/${createdDocId}`);
     await file.expectMissingFileToast();
 });
 

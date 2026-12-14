@@ -23,6 +23,7 @@ export const TaskStateFilter: FunctionComponent<ITaskStateFilterProps> = memo(fu
                     renderTarget={({ ref, ...props }) => (
                         <AnchorButton
                             fill
+                            data-testid="task-filter-state-todo"
                             icon={<Icon icon="circle" color={Colors.ORANGE2} />}
                             ref={ref}
                             intent={state === "todo" ? Intent.PRIMARY : Intent.NONE}
@@ -37,6 +38,7 @@ export const TaskStateFilter: FunctionComponent<ITaskStateFilterProps> = memo(fu
                     renderTarget={({ ref, ...props }) => (
                         <AnchorButton
                             fill
+                            data-testid="task-filter-state-done"
                             icon={<Icon icon="check-circle" color={Colors.FOREST2} />}
                             ref={ref}
                             intent={state === "done" ? Intent.PRIMARY : Intent.NONE}
@@ -51,6 +53,7 @@ export const TaskStateFilter: FunctionComponent<ITaskStateFilterProps> = memo(fu
                     renderTarget={({ ref, ...props }) => (
                         <AnchorButton
                             fill
+                            data-testid="task-filter-state-all"
                             icon={<Icon icon="minus-circle" color={Colors.BLUE3} />}
                             ref={ref}
                             intent={state === "all" ? Intent.PRIMARY : Intent.NONE}

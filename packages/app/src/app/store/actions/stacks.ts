@@ -322,7 +322,12 @@ const sortTasks = (tasks: ITask[], sortBy: TASKSORTING) => {
     });
 };
 
-const getSortedTasks = (taskIds: string[], sortBy: TASKSORTING): string[] | null => {
+/**
+ * Sorts the given task ids with the tasks available in the store. Ids that are not loaded
+ * locally keep their relative order and are appended at the end, so persisting the result
+ * never drops tasks the client hasn't fetched yet.
+ */
+const getSortedTasks = (taskIds: readonly string[], sortBy: TASKSORTING): string[] => {
     const { tasksById } = TasksStore.get();
     const stackTasks = taskIds.flatMap(taskId => {
         const task = tasksById.get(taskId);
@@ -330,35 +335,31 @@ const getSortedTasks = (taskIds: string[], sortBy: TASKSORTING): string[] | null
     });
 
     const sortedTasks = sortTasks(stackTasks, sortBy).map(task => task.id);
+    const sortedSet = new Set(sortedTasks);
+    const unloadedTaskIds = taskIds.filter(taskId => !sortedSet.has(taskId));
 
-    return sortedTasks;
+    return [...sortedTasks, ...unloadedTaskIds];
 };
 
-const orderTasks = async (stackId: string, sortBy?: TASKSORTING) => {
-    void stackId;
-    void sortBy;
-    Log.info("[Store][Stacks]", "Task ordering is handled server-side");
-    return;
+/**
+ * Persists the column ordering preference and rewrites the stored tasksOrder so the new
+ * sequence survives reloads. Calling without `sortBy` switches the column back to Manual
+ * and keeps the current tasksOrder as the new baseline.
+ */
+const orderTasks = (stackId: string, sortBy?: TASKSORTING) => {
+    const stack = getStack(stackId);
+    if (!stack) return;
 
-    // const stack = getStack(stackId);
-    // if (!stack) return;
+    const data: Partial<IStack> = { sorting: sortBy ?? null };
 
-    // const data: Partial<IStack> = { sorting: sortBy };
+    if (sortBy) {
+        const baseline = stack.tasksOrder.length
+            ? stack.tasksOrder
+            : (TasksStore.get().taskIdsByStack.get(stackId) ?? []);
+        data.tasksOrder = getSortedTasks(baseline, sortBy);
+    }
 
-    // if (sortBy) {
-    //     const sortedTasks = getSortedTasks(stack.tasks, sortBy);
-
-    //     if (sortedTasks === null) return;
-
-    //     data.tasks = sortedTasks;
-
-    //     // window.toaster.show({
-    //     //     icon: "info-sign",
-    //     //     message: "The tasks order was applied only to the currently visible/filtered tasks.",
-    //     // });
-    // }
-
-    // update(stackId, data);
+    void update(stackId, data);
 };
 
 const setMaxTasks = (stackId: string, maxTasks?: number) => {

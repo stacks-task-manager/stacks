@@ -13,6 +13,7 @@
         "setup": "yarn install",
         "dev": "RATE_LIMIT_API_WINDOW_MS=60000 RATE_LIMIT_AUTH_API_USER_MAX=2000 tsx watch --include \"./src/**/*.ts\" --include \"../translations/src/**/*.ts\" --include \"../db/src/**/*.ts\" --include \"../types/src/**/*.ts\" --include \"../license/src/**/*.ts\" --tsconfig tsconfig.dev.json --inspect --env-file=.env src/index.ts",
         "export:preview": "tsx scripts/export-preview.ts",
+        "reset:db": "tsx --env-file=.env scripts/reset-db.ts",
         "ai:debug": "tsx --env-file=.env src/ai/debugServer.ts",
         "test": "vitest run",
         "test:unit": "vitest run --config vitest.unit.config.js",

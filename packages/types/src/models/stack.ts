@@ -19,7 +19,8 @@ export interface IStack {
     collapsed?: boolean;
     tint?: string;
     maxTasks?: number;
-    sorting?: TASKSORTING;
+    /** Persisted ordering preference; `null` means the column follows Manual ordering. */
+    sorting?: TASKSORTING | null;
     tasksOrder: string[];
     created: Date;
     updated: Date;

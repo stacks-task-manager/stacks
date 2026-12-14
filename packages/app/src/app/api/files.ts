@@ -4,11 +4,20 @@
  */
 import { FILES_TYPE, IAttachment } from "@stacks/types";
 import request, { clearCsrfToken, getCsrfToken } from "./request";
+import type { SilencedAxiosRequestConfig } from "./request";
 
 export const FilesAPI = {
-    /** Lists attachments for a record and category. */
-    async load(recordId: string, type: FILES_TYPE): Promise<IAttachment[]> {
-        return request.get(`/api/files/attachments/${recordId}?type=${type}`);
+    /**
+     * Lists attachments for a record and category.
+     * `config.silent` skips the shared error toast for callers that render their own
+     * not-found handling (e.g. the file view).
+     */
+    async load(
+        recordId: string,
+        type: FILES_TYPE,
+        config?: SilencedAxiosRequestConfig
+    ): Promise<IAttachment[]> {
+        return request.get(`/api/files/attachments/${recordId}?type=${type}`, config);
     },
 
     /** XHR upload with optional progress callback (streaming endpoint). */

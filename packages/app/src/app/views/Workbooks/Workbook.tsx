@@ -34,7 +34,13 @@ export const Workbook = () => {
     const currentUserId = PeopleStore.use(state => state.me);
     const workbook = WorkbooksStore.use(
         state => state.workbooks.find(item => item.id === id),
-        (left, right) => left?.updated === right?.updated && left?.id === right?.id
+        // A permissions update replaces the entry without changing `updated`, so
+        // compare the permissions reference too — the toolbar drafts the dialog
+        // from it and would otherwise keep a stale snapshot.
+        (left, right) =>
+            left?.updated === right?.updated &&
+            left?.id === right?.id &&
+            left?.permissions === right?.permissions
     );
     const stacks = StacksStore.use(
         state => state.stacks,

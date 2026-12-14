@@ -106,6 +106,19 @@ class TaskContextMenu extends Base {
         await option.click();
     }
 
+    /**
+     * Toggles the card's done state via the context menu. The menu may already be
+     * open (openTaskContextMenu returns an opened menu), so only open it when it is
+     * not visible — clicking the menu button again would close the popover.
+     */
+    public async toggleDone(): Promise<void> {
+        if (!(await this.item("taskcontext-archive").isVisible())) {
+            await this.open();
+        }
+        await this.clickItemRobust("taskcontext-toggle-done");
+        await this.close();
+    }
+
     /** Triggers the single-task archive action (raises the confirm alertdialog). */
     public async archive(): Promise<void> {
         await this.clickItemRobust("taskcontext-archive");

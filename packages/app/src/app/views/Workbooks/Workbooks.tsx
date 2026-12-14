@@ -103,7 +103,9 @@ export const Workbooks = () => {
                                 <div className="workbook-list-item__body">
                                     <div className="workbook-list-item__title">
                                         <strong>{workbook.title}</strong>
-                                        {!workbook.permissions.isPublic && <Icon icon="lock" />}
+                                        {!workbook.permissions.isPublic && (
+                                            <Icon icon="lock" data-testid="workbook-private-lock" />
+                                        )}
                                     </div>
                                     <span>{filterSummary(workbook)}</span>
                                 </div>

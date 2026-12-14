@@ -15,6 +15,14 @@ it("allows overdue alone and ignores disabled flags", () => {
     expect(searchParamsToTaskLoadParams(new URLSearchParams("overdue=true"))).toEqual({ overdue: true });
     expect(searchParamsToTaskLoadParams(new URLSearchParams("overdue=false"))).toBeNull();
 });
+it("passes parent through and reads the archived true-flag", () => {
+    expect(searchParamsToTaskLoadParams(new URLSearchParams("parent=parent-id&archived=true"))).toEqual({
+        parent: "parent-id",
+        archived: true,
+    });
+    // An empty parent and any non-`true` flag value are ignored entirely.
+    expect(searchParamsToTaskLoadParams(new URLSearchParams("parent=&archived=false"))).toBeNull();
+});
 it("passes comma-separated tags and statuses as lists", () => {
     expect(searchParamsToTaskLoadParams(new URLSearchParams("tags=tag-a,tag-b&status=status-a"))).toEqual({
         tags: ["tag-a", "tag-b"],

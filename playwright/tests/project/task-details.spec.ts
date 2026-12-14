@@ -597,6 +597,7 @@ test.describe("Project - Task details", () => {
     });
 
     test("Should complete and reopen a task in filtered views", async () => {
+        await taskDetails.openProjectTask(projectId, baseTaskId);
         const taskId = await taskDetails.getTaskId();
         const wasDone = await taskDetails.getPersistedDone(taskId);
         const tasksTable = new TasksTable(page);

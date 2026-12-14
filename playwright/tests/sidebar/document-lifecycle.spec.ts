@@ -100,6 +100,9 @@ test.describe("Sidebar - Document lifecycle", () => {
         await sidebar.selectArchivedRow(id);
         await sidebar.restoreSelectedArchived(id);
         await sidebar.expectDocumentPresent(id);
+        // The archive dialog stays open after a restore by design; close it so the
+        // overlay does not intercept pointer events in the following test.
+        await sidebar.closeArchivesDialog();
     });
 
     test("Should keep the record when the delete dialog is cancelled", async () => {
