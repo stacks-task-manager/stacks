@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Cristian Barlutiu — Licensed under AGPL v3. See LICENSE.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import parse, { DOMNode } from "html-react-parser";
+import { sanitizeTipTapHtml } from "app/utils/safeHtml";
 import { Person } from "./mentions/People/Person";
 import { Document } from "./mentions/Documents/Document";
 import { Classes } from "@blueprintjs/core";
@@ -79,7 +80,9 @@ const options = {
 };
 
 export const HTMLRenderer = ({ html, breakWord }: { html: string; breakWord?: boolean }) => {
-    return (
-        <div className={classNames("tiptap html-renderer", { break: breakWord })}>{parse(html, options)}</div>
-    );
+    // Sanitizing and parsing on every render is wasteful for long descriptions
+    // re-rendered by store updates; key the result on the html string.
+    const content = useMemo(() => parse(sanitizeTipTapHtml(html), options), [html]);
+
+    return <div className={classNames("tiptap html-renderer", { break: breakWord })}>{content}</div>;
 };

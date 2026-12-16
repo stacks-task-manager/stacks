@@ -3,6 +3,10 @@
  * Task CRUD, move, filter, segment, and unarchive payloads.
  */
 import { z } from "zod/v4";
+import { sanitizeStoredRichHtml } from "../../utils/sanitizeRichText";
+
+/** Stored rich text (TipTap HTML) sanitized at the write boundary. */
+const RichTextSchema = z.string().transform(sanitizeStoredRichHtml);
 
 /** Optional project id filter helper. */
 export const TaskByProjectSchema = z.object({
@@ -13,7 +17,7 @@ export const TaskByProjectSchema = z.object({
 export const NewTaskSchema = z.object({
     task: z.object({
         title: z.string(),
-        description: z.string().optional(),
+        description: RichTextSchema.optional(),
         project: z.uuid(),
         stack: z.uuid(),
         priority: z.union([z.enum(["none", "low", "medium", "high", "critical"]), z.null()]).optional(),
@@ -37,7 +41,7 @@ export const MoveTaskSchema = z.object({
 /** Partial task patch: dates, assignees, estimates, location, etc. */
 export const TaskUpdateSchema = z.object({
     title: z.string().optional(),
-    description: z.string().optional(),
+    description: RichTextSchema.optional(),
     done: z.boolean().optional(),
     startdate: z.union([z.string(), z.null()]).optional(),
     duedate: z.union([z.string(), z.null()]).optional(),

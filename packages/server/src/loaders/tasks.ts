@@ -25,6 +25,7 @@ import { Errors } from "../errors";
 import { AutomationsService } from "../services/automations";
 import { sendRealtimeUpdate } from "../events";
 import { invalidateApiCacheForCurrentRequest } from "../utils/cache";
+import { sanitizeStoredRichHtml } from "../utils/sanitizeRichText";
 import { getCurrentUser } from "./context";
 import { NotificationsLoader } from "./notifications";
 import { PermissionsLoader } from "./permissions";
@@ -122,6 +123,11 @@ async function assertTaskAssigneesBelongToTenant(
  * @returns Task
  */
 async function create(data: Partial<ITask>, positionInStack?: "top" | "bottom") {
+    // Loader-level write boundary: covers HTTP, AI tools, MCP, and any other
+    // caller, not just the Zod-transformed API routes.
+    if (typeof data.description === "string") {
+        data.description = sanitizeStoredRichHtml(data.description);
+    }
     return withTransaction(undefined, async transaction => {
         const user = getCurrentUser();
         await assertRelatedTasksVisible([data.parent], transaction);
@@ -944,6 +950,9 @@ async function removeByStack(stack: string, extTransaction?: Transaction): Promi
  * @returns Task
  */
 async function update(id: string, data: Partial<ITask>, extTransaction?: Transaction): Promise<ITask> {
+    if (typeof data.description === "string") {
+        data.description = sanitizeStoredRichHtml(data.description);
+    }
     const user = getCurrentUser();
     return withTransaction(extTransaction, async transaction => {
         const task = await getOne(id, transaction);
