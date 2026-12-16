@@ -111,7 +111,6 @@ const Markers: FunctionComponent<IMarkersProps> = () => {
         //                             >
         //                                 {shouldShowTooltip && (
         //                                     <Tooltip direction="top" offset={[0, -30]} opacity={1} permanent>
-        //                                         {md(task.title)}
         //                                     </Tooltip>
         //                                 )}
         //                             </Marker>
