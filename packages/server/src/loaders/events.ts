@@ -5,6 +5,7 @@
 import { Op } from "sequelize";
 import { addDays, endOfDay, format as formatDate, startOfDay } from "date-fns";
 import { Errors } from "../errors";
+import { sanitizeStoredRichHtml } from "../utils/sanitizeRichText";
 import { parseISO } from "date-fns";
 import { PermissionEntity, EventEntity, UserEntity } from "@stacks/db";
 import { RRule } from "rrule";
@@ -406,6 +407,11 @@ async function countAll(filters?: { from?: string; to?: string }): Promise<numbe
 }
 
 async function create(data: Partial<ICalendarEvent>) {
+    // Loader-level write boundary: covers HTTP, AI tools, MCP, and calendar
+    // sync callers, not just the Zod-transformed API routes.
+    if (typeof data.description === "string") {
+        data.description = sanitizeStoredRichHtml(data.description);
+    }
     const user = getCurrentUser();
     try {
         await assertEventAssigneesBelongToTenant(data.assignees ?? [], user.tenant);
@@ -494,6 +500,9 @@ async function create(data: Partial<ICalendarEvent>) {
 }
 
 async function update(id: string, data: Partial<ICalendarEvent>) {
+    if (typeof data.description === "string") {
+        data.description = sanitizeStoredRichHtml(data.description);
+    }
     try {
         const user = getCurrentUser();
         if (id.startsWith("google_")) {

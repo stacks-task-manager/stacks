@@ -78,7 +78,7 @@ describe("UpdatePoller", () => {
     beforeEach(() => {
         jest.useFakeTimers();
         wsInstances.length = 0;
-        poller = new UpdatePoller(null);
+        poller = new UpdatePoller();
     });
 
     afterEach(() => {

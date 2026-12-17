@@ -52,7 +52,6 @@ export class UpdatePoller {
         Map<string, UpdateCallbackDebounceEntry>
     >();
     public readonly instanceId: string;
-    private token: string | null;
 
     // Generate unique instance ID for this client instance
     private generateInstanceId(): string {
@@ -63,9 +62,8 @@ export class UpdatePoller {
         return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     }
 
-    constructor(token?: string | null) {
+    constructor() {
         this.instanceId = this.generateInstanceId();
-        this.token = token || null;
         this.connect();
     }
 
@@ -81,12 +79,7 @@ export class UpdatePoller {
             const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
             const host = window.location.hostname;
             const port = window.location.port;
-            let wsUrl = `${protocol}//${host}:${port}/ws`;
-
-            // Add token as query parameter if available
-            if (this.token) {
-                wsUrl += `?token=${encodeURIComponent(this.token)}`;
-            }
+            const wsUrl = `${protocol}//${host}:${port}/ws`;
 
             this.ws = new WebSocket(wsUrl);
 

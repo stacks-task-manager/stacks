@@ -43,11 +43,10 @@ export declare global {
 
     interface DateConstructor {
         from: (date?: string, defaultDate?: Date) => Date | undefined;
-        toJSON: (date?: Date | null) => string | undefined;
     }
 
     interface Date {
+        /** Instance-level marker for all-day dates (set by task/calendar actions); not a prototype default. */
         allDay?: boolean;
-        setAllDay: (allDay: boolean) => Date;
     }
 }

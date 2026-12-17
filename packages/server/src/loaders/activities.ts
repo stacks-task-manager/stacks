@@ -6,6 +6,7 @@ import { ActivityEntity } from "@stacks/db";
 import { translate } from "@stacks/translations";
 import { Errors } from "../errors";
 import { ACTIVITYRESOURCETYPE, ACTIVITYTYPE, type IActivity } from "../types";
+import { sanitizeStoredRichHtml } from "../utils/sanitizeRichText";
 import { canWrite, getCurrentUser } from "./context";
 import { assertCanWriteResource, withTransaction } from "./utils";
 import { invalidateApiCacheForCurrentRequest } from "../utils/cache";
@@ -18,6 +19,11 @@ import { Op } from "sequelize";
 
 /** Inserts an activity; bumps task comment count for message types; invalidates API cache. */
 async function create(data: Omit<IActivity, "id" | "created" | "updated">): Promise<IActivity> {
+    // Loader-level write boundary (defense in depth; the route schema already
+    // sanitizes and sanitization is idempotent).
+    if (typeof data.content === "string") {
+        data.content = sanitizeStoredRichHtml(data.content);
+    }
     return withTransaction(undefined, async (transaction: Transaction) => {
         const user = getCurrentUser();
 
@@ -111,6 +117,7 @@ async function getOwnedComment(resourceId: string, activityId: string, transacti
 
 /** Updates a comment after checking task visibility, comment access, and authorship. */
 async function update(resourceId: string, activityId: string, content: string): Promise<IActivity> {
+    content = sanitizeStoredRichHtml(content);
     return withTransaction(undefined, async (transaction: Transaction) => {
         const { user, activity } = await getOwnedComment(resourceId, activityId, transaction);
         await activity.update({ content, updatedBy: user.id }, { transaction });

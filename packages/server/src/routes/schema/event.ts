@@ -3,6 +3,10 @@
  * Calendar event payloads and list filters.
  */
 import { z } from "zod/v4";
+import { sanitizeStoredRichHtml } from "../../utils/sanitizeRichText";
+
+/** Stored rich text (TipTap HTML) sanitized at the write boundary. */
+const RichTextSchema = z.string().transform(sanitizeStoredRichHtml).nullable();
 
 const RecurrenceRuleSchema = z
     .string()
@@ -14,7 +18,7 @@ const RecurrenceRuleSchema = z
 export const EventUpdateSchema = z
     .object({
         title: z.string().optional(),
-        description: z.string().optional().nullable(),
+        description: RichTextSchema.optional(),
         start: z.iso.datetime().optional(),
         end: z.iso.datetime().optional(),
         allDay: z.boolean().optional(),
@@ -55,7 +59,7 @@ export const EventUpdateSchema = z
 export const EventSchema = z
     .object({
         title: z.string(),
-        description: z.string().optional().nullable(),
+        description: RichTextSchema.optional(),
         start: z.iso.datetime(),
         end: z.iso.datetime(),
         allDay: z.boolean().optional(),
